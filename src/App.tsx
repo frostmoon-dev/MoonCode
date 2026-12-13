@@ -12,6 +12,7 @@ export function App() {
   useEffect(() => {
     startModelSync();
     void useStore.getState().initWorkspace();
+    void useStore.getState().loadExtensions();
   }, []);
 
   // Warn before leaving with unsaved edits.

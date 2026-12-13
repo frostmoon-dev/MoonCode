@@ -6,8 +6,9 @@ import { createLayoutSlice, type LayoutSlice } from './layoutSlice';
 import { cleanFlair, createFlairSlice, type FlairSlice } from './flairSlice';
 import { createNotifySlice, type NotifySlice } from './notifySlice';
 import { createGitSlice, type GitSlice } from './gitSlice';
+import { createExtensionsSlice, type ExtensionsSlice } from './extensionsSlice';
 
-export type AppState = FsSlice & EditorSlice & LayoutSlice & FlairSlice & NotifySlice & GitSlice;
+export type AppState = FsSlice & EditorSlice & LayoutSlice & FlairSlice & NotifySlice & GitSlice & ExtensionsSlice;
 
 export const useStore = create<AppState>()(
   persist(
@@ -18,6 +19,7 @@ export const useStore = create<AppState>()(
       ...createFlairSlice(...a),
       ...createNotifySlice(...a),
       ...createGitSlice(...a),
+      ...createExtensionsSlice(...a),
     }),
     {
       name: 'mooncode:ui',
@@ -48,6 +50,7 @@ export const useStore = create<AppState>()(
         splitOrientation: s.splitOrientation,
         expanded: s.expanded,
         workspace: s.workspace,
+        activeEditorThemeId: s.activeEditorThemeId,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;

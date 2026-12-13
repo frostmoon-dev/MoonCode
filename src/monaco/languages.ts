@@ -32,6 +32,11 @@ function index() {
   }
 }
 
+/** Rebuilds the extension/filename lookup table after an extension registers new languages. */
+export function refreshLanguageIndex() {
+  index();
+}
+
 /** Monaco language id for a workspace path, from Monaco's own registry. */
 export function languageForPath(path: string): string {
   if (!byExt || !byName) index();

@@ -163,11 +163,45 @@ function build(): { monaco: editor.IStandaloneThemeData; terminal: ITheme } {
 /** The current terminal theme, for xterm instances to follow. */
 export const useTerminalTheme = create<{ theme: ITheme }>(() => ({ theme: {} }));
 
+let externalTheme: {
+  base: 'vs' | 'vs-dark' | 'hc-black' | 'hc-light';
+  colors: Record<string, string>;
+  rules: editor.ITokenThemeRule[];
+  swatches: { bg: string; fg: string; accent: string };
+} | null = null;
+
 function apply() {
-  const { monaco: m, terminal } = build();
-  monaco.editor.defineTheme(MONACO_THEME, m);
+  const built = build();
+  if (externalTheme) {
+    const extMonaco: editor.IStandaloneThemeData = {
+      base: externalTheme.base,
+      inherit: true,
+      rules: externalTheme.rules,
+      colors: {
+        ...built.monaco.colors,
+        ...externalTheme.colors,
+      },
+    };
+    const extTerminal: ITheme = {
+      ...built.terminal,
+      background: externalTheme.colors['terminal.background'] ?? externalTheme.swatches.bg,
+      foreground: externalTheme.colors['terminal.foreground'] ?? externalTheme.swatches.fg,
+      cursor: externalTheme.colors['terminalCursor.foreground'] ?? externalTheme.swatches.accent,
+    };
+    monaco.editor.defineTheme(MONACO_THEME, extMonaco);
+    monaco.editor.setTheme(MONACO_THEME);
+    useTerminalTheme.setState({ theme: extTerminal });
+    return;
+  }
+  monaco.editor.defineTheme(MONACO_THEME, built.monaco);
   monaco.editor.setTheme(MONACO_THEME);
-  useTerminalTheme.setState({ theme: terminal });
+  useTerminalTheme.setState({ theme: built.terminal });
+}
+
+/** Activates a converted Open VSX color theme, or passes null to return to MoonCode's default palette. */
+export function setExternalEditorTheme(next: typeof externalTheme) {
+  externalTheme = next;
+  apply();
 }
 
 /** Builds the theme now and again on every light/dark switch. */

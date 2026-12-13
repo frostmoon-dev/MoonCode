@@ -66,6 +66,10 @@ export function AppearanceView() {
   const setFlair = useStore((s) => s.setFlair);
   const confirm = useStore((s) => s.confirm);
   const reset = useStore((s) => s.resetFlair);
+  const installedExtensions = useStore((s) => s.installedExtensions);
+  const activeEditorThemeId = useStore((s) => s.activeEditorThemeId);
+  const setActiveEditorTheme = useStore((s) => s.setActiveEditorTheme);
+  const installedThemes = installedExtensions.filter((e) => e.enabled).flatMap((e) => e.themes.map((t) => ({ ...t, extName: e.displayName })));
   const stack = FONT_CHOICES.find((f) => f.id === flair.fontId)?.stack;
 
   const onReset = async () => {
@@ -75,7 +79,10 @@ export function AppearanceView() {
       confirmLabel: 'Reset settings',
       danger: true,
     });
-    if (ok) reset();
+    if (ok) {
+      reset();
+      setActiveEditorTheme(null);
+    }
   };
 
   return (
@@ -83,6 +90,26 @@ export function AppearanceView() {
       <Section title="Colour mode">
         <ModePicker />
       </Section>
+
+      {installedThemes.length > 0 && (
+        <Section title="Editor colour theme">
+          <div className="field">
+            <label htmlFor="editor-theme-select">Active theme</label>
+            <select
+              id="editor-theme-select"
+              value={activeEditorThemeId ?? ''}
+              onChange={(e) => setActiveEditorTheme(e.target.value || null)}
+            >
+              <option value="">Default (Black Diamond &amp; Odyssey)</option>
+              {installedThemes.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label} — {t.extName}
+                </option>
+              ))}
+            </select>
+          </div>
+        </Section>
+      )}
 
       <Section title="Editor text">
         <div className="field mb-3">

@@ -1,30 +1,41 @@
-import Editor from '@monaco-editor/react';
-
-const SAMPLE = `// MoonCode — Phase 1 boot check
-interface Greeting {
-  name: string;
-}
-
-export function greet({ name }: Greeting): string {
-  return \`Hello, \${name}!\`;
-}
-`;
+import { MotionConfig } from 'motion/react';
+import { useEffect } from 'react';
+import { useStore } from './store';
+import { applyTheme } from './themes/applyTheme';
+import { springFor } from './lib/motion';
+import { useKeybindings } from './commands/useKeybindings';
+import { startModelSync } from './monaco/models';
+import { Workbench } from './components/workbench/Workbench';
 
 export function App() {
+  const animSpeed = useStore((s) => s.flair.animSpeed);
+  useKeybindings();
+
+  useEffect(() => {
+    startModelSync();
+    void useStore.getState().initWorkspace();
+    // Theme & Flair: every change is applied live to CSS variables and Monaco.
+    let last = useStore.getState().flair;
+    return useStore.subscribe((s) => {
+      if (s.flair !== last) {
+        last = s.flair;
+        applyTheme(s.flair);
+      }
+    });
+  }, []);
+
+  // Warn before leaving with unsaved edits.
+  useEffect(() => {
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (Object.values(useStore.getState().entries).some((n) => n.content !== n.saved)) e.preventDefault();
+    };
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => window.removeEventListener('beforeunload', onBeforeUnload);
+  }, []);
+
   return (
-    <div className="flex h-full flex-col bg-canvas text-fg">
-      <header className="flex h-9 items-center border-b border-line bg-surface px-3 font-ui text-xs text-muted">
-        MoonCode · scaffold OK
-      </header>
-      <main className="min-h-0 flex-1">
-        <Editor
-          defaultLanguage="typescript"
-          defaultPath="file:///boot.ts"
-          defaultValue={SAMPLE}
-          theme="vs-dark"
-          options={{ fontFamily: 'var(--mc-font-mono)', fontLigatures: true, minimap: { enabled: true } }}
-        />
-      </main>
-    </div>
+    <MotionConfig transition={springFor(animSpeed)} reducedMotion={animSpeed === 0 ? 'always' : 'never'}>
+      <Workbench />
+    </MotionConfig>
   );
 }

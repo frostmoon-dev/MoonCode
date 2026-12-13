@@ -29,8 +29,8 @@
   --mc-panel-opacity: 1;
   --mc-blur: 0px;
   --mc-glow-strength: 0.35;
-  --mc-font-ui: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mc-font-mono: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Menlo, monospace;
+  --mc-font-ui: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Menlo, monospace;
 
   color-scheme: dark;
 }
@@ -84,4 +84,46 @@ body {
 
 ::selection {
   background: var(--mc-selection);
+}
+
+/* Range slider themed from tokens */
+.mc-slider {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--mc-accent) var(--pct), var(--mc-line) var(--pct));
+  outline: none;
+  cursor: pointer;
+}
+.mc-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--mc-fg);
+  border: 2px solid var(--mc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc-accent) 25%, transparent);
+}
+.mc-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--mc-fg);
+  border: 2px solid var(--mc-accent);
+}
+
+/* Monaco widgets: rounded to match the workbench */
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* xterm container */
+.xterm {
+  padding: 6px 0 0 10px;
+  height: 100%;
+}
+.xterm .xterm-viewport {
+  background-color: transparent !important;
 }

@@ -18,7 +18,7 @@ export function Toggle({ checked, onChange, label, description }: Props) {
         </span>
         {description && <span className="hint block leading-snug">{description}</span>}
       </span>
-      <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} className="switch mt-0.5" onClick={() => onChange(!checked)} />
+      <button type="button" role="switch" aria-checked={checked} aria-labelledby={id} className="switch mt-1" onClick={() => onChange(!checked)} />
     </div>
   );
 }

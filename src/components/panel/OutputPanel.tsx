@@ -16,7 +16,7 @@ export function OutputPanel() {
       {output.length === 0 && <p className="text-muted">No output yet.</p>}
       {output.map((l, i) => (
         <div key={i} className="flex gap-3">
-          <span className="shrink-0 text-muted">{new Date(l.time).toLocaleTimeString()}</span>
+          <span className="num w-20 shrink-0 text-right text-muted">{new Date(l.time).toLocaleTimeString()}</span>
           <span className={`w-10 shrink-0 uppercase ${LEVEL[l.level]}`}>{l.level}</span>
           <span className="break-all text-ink">{l.text}</span>
         </div>

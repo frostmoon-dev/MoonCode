@@ -54,7 +54,7 @@ function TabItem({ tab, group, active, groupActive, index, onDragStart, onDrop }
       title={tab.kind === 'diff' ? `${tab.path} (last commit compared with your changes)` : tab.path}
       className={`ed-tab group ${over ? 'outline-2 outline-accent outline-dashed' : ''}`}
     >
-      {active && groupActive && <span aria-hidden className="h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />}
+      {active && groupActive && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />}
       {tab.kind === 'diff' ? <GitCompareArrows className="h-4 w-4 shrink-0 text-accent" /> : <FileIcon path={tab.path} className="h-4 w-4 shrink-0" />}
       <span className={`min-w-0 truncate ${tab.kind === 'diff' ? 'italic' : ''}`}>
         {name}
@@ -67,15 +67,15 @@ function TabItem({ tab, group, active, groupActive, index, onDragStart, onDrop }
           e.stopPropagation();
           close(group.id, tab.id);
         }}
-        className="icon-btn h-6! w-6!"
+        className="icon-btn tab-close"
       >
         {dirty && tab.kind === 'file' ? (
           <>
             <span className="h-2 w-2 rounded-full bg-ink/80 group-hover:hidden" aria-label="Unsaved changes" />
-            <X className="hidden h-3.5 w-3.5 group-hover:block" />
+            <X className="hidden h-4 w-4 group-hover:block" />
           </>
         ) : (
-          <X className={`h-3.5 w-3.5 ${active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100'}`} />
+          <X className={`h-4 w-4 ${active ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 [@media(hover:none)]:opacity-100'}`} />
         )}
       </button>
     </div>
@@ -90,7 +90,7 @@ export function TabBar({ group, isActive }: { group: EditorGroup; isActive: bool
   const [dragFrom, setDragFrom] = useState<number | null>(null);
 
   return (
-    <div className="flex h-12 shrink-0 items-center gap-1 border-b border-line-quiet pr-2 pl-2">
+    <div className="flex min-h-12 shrink-0 items-center gap-2 pr-2 pl-3">
       <div
         role="tablist"
         aria-label="Open files"
@@ -121,7 +121,7 @@ export function TabBar({ group, isActive }: { group: EditorGroup; isActive: bool
           />
         ))}
       </div>
-      <div className="flex items-center gap-0.5 max-[600px]:hidden">
+      <div className="flex items-center gap-1 max-[600px]:hidden">
         <IconButton label={`Split editor right (${formatKeys('mod+\\')})`} onClick={() => split('horizontal')}>
           <Columns2 className="h-4 w-4" />
         </IconButton>

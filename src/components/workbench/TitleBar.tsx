@@ -26,18 +26,18 @@ export function TitleBar() {
       <span className="brand">MoonCode</span>
       <button
         type="button"
-        className="hidden h-8 max-w-[220px] items-center gap-1 truncate rounded-[var(--r-pill)] px-3 text-[length:var(--t-sm)] text-nav-muted hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] hover:text-nav-ink sm:inline-flex"
+        className="hidden min-h-8 max-w-[220px] items-center gap-1 truncate rounded-[var(--r-pill)] px-3 py-1 text-[length:var(--t-sm)] text-nav-muted hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] hover:text-nav-ink sm:inline-flex"
         title="Switch workspace or clone a repository"
         onClick={() => useStore.getState().setGitDialog('workspaces')}
       >
         <span className="truncate">{workspace?.name ?? 'No folder open'}</span>
-        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+        <ChevronDown className="h-4 w-4 shrink-0" />
       </button>
       <div className="flex min-w-0 flex-1 justify-center px-2">
         <button type="button" className="nav-search" onClick={() => openPalette('files')} aria-label="Search files and commands">
           <Search className="h-4 w-4 shrink-0" strokeWidth={1.75} />
           <span className="truncate">Search files and commands</span>
-          <kbd className="ml-auto hidden md:inline">{formatKeys('mod+p')}</kbd>
+          <kbd className="ml-auto hidden md:inline-flex">{formatKeys('mod+p')}</kbd>
         </button>
       </div>
       <button

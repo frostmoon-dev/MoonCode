@@ -14,18 +14,18 @@ export function Breadcrumbs({ path, kind }: { path: string; kind: TabKind }) {
   };
 
   return (
-    <nav aria-label="Breadcrumbs" className="flex h-7 shrink-0 items-center gap-0.5 overflow-hidden px-4 text-[length:var(--t-sm)] text-muted">
+    <nav aria-label="Breadcrumbs" className="flex min-h-8 shrink-0 items-center gap-1 overflow-x-auto border-t border-line-quiet px-3 py-1 text-[length:var(--t-sm)] text-muted [scrollbar-width:none]">
       {parts.map((p, i) => {
         const last = i === parts.length - 1;
         return (
           <Fragment key={i}>
-            {i > 0 && <ChevronRight className="h-3 w-3 shrink-0 opacity-60" />}
+            {i > 0 && <ChevronRight className="h-4 w-4 shrink-0 opacity-60" />}
             <button
               type="button"
               onClick={() => reveal(i)}
-              className={`flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] px-1.5 hover:bg-fill hover:text-ink ${last ? 'text-narration' : ''}`}
+              className={`crumb-btn flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] px-1 hover:bg-fill hover:text-ink ${last ? 'text-narration' : ''}`}
             >
-              {last ? <FileIcon path={path} className="h-3.5 w-3.5" /> : <FolderIcon open className="h-3.5 w-3.5" />}
+              {last ? <FileIcon path={path} className="h-4 w-4" /> : <FolderIcon open className="h-4 w-4" />}
               {p}
             </button>
           </Fragment>

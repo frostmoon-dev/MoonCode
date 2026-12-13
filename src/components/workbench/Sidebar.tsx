@@ -78,16 +78,16 @@ export function Sidebar() {
     <>
       <aside
         aria-label={title}
-        className="pane flex shrink-0 flex-col max-[600px]:absolute max-[600px]:inset-1.5 max-[600px]:z-20 max-[600px]:w-auto! max-[600px]:raise-lg"
+        className="pane flex shrink-0 flex-col max-[600px]:absolute max-[600px]:inset-2 max-[600px]:z-20 max-[600px]:w-auto! max-[600px]:raise-lg"
         style={{ width }}
       >
-        <header className="flex h-11 shrink-0 items-center gap-2 pr-2 pl-5">
+        <header className="flex min-h-12 shrink-0 items-center gap-2 pr-2 pl-4">
           <h2 className="section-label min-w-0 flex-1 font-[family-name:var(--font)]! text-[length:var(--t-xs)]!">{title}</h2>
           <IconButton label="Close sidebar" onClick={toggleSidebar} className="min-[601px]:hidden">
             <X className="h-4 w-4" />
           </IconButton>
         </header>
-        <div role="tablist" aria-label="Views" className="flex shrink-0 gap-1 px-3 pb-2 min-[601px]:hidden">
+        <div role="tablist" aria-label="Views" className="flex shrink-0 gap-1 px-4 pb-2 min-[601px]:hidden">
           {VIEWS.map(({ view: v, title: t, Icon }) => (
             <button key={v} type="button" role="tab" aria-selected={v === view} aria-label={t} title={t} className="rail-btn" aria-pressed={v === view} onClick={() => showView(v)}>
               <Icon className="h-5 w-5" strokeWidth={1.75} />

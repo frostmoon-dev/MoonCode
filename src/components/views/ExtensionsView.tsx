@@ -25,31 +25,35 @@ export function ExtensionsView() {
   const showView = useStore((s) => s.showView);
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-5 pt-1 pb-8">
-      <button type="button" onClick={() => showView('appearance')} className="btn btn-ghost mb-6 w-full justify-start!">
-        <Settings2 className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} />
+    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-4 pt-1 pb-8">
+      <button type="button" onClick={() => showView('appearance')} className="btn btn-ghost w-full justify-start!">
+        <Settings2 className="h-4 w-4 text-accent" strokeWidth={1.75} />
         Appearance settings
       </button>
 
-      <h3 className="section-label mb-2 font-[family-name:var(--font)]!">Editor features</h3>
-      <div className="mb-6">
-        {TOGGLES.map((t) => (
-          <Toggle key={t.key} label={t.name} description={t.description} checked={!!flair[t.key]} onChange={(v) => setFlair({ [t.key]: v })} />
-        ))}
-      </div>
+      <section>
+        <h3 className="section-label mb-2 font-[family-name:var(--font)]!">Editor features</h3>
+        <div>
+          {TOGGLES.map((t) => (
+            <Toggle key={t.key} label={t.name} description={t.description} checked={!!flair[t.key]} onChange={(v) => setFlair({ [t.key]: v })} />
+          ))}
+        </div>
+      </section>
 
-      <h3 className="section-label mb-2 font-[family-name:var(--font)]!">Built-in languages</h3>
-      <ul className="list">
-        {LANGS.map(([name, desc]) => (
-          <li key={name} className="min-h-0! items-start!">
-            <span className="min-w-0 flex-1">
-              <span className="block text-[length:var(--t-ui)] text-ink">{name}</span>
-              <span className="meta">{desc}</span>
-            </span>
-            <span className="chip h-6! px-2.5! text-ok!">On</span>
-          </li>
-        ))}
-      </ul>
+      <section>
+        <h3 className="section-label mb-2 font-[family-name:var(--font)]!">Built-in languages</h3>
+        <ul className="list">
+          {LANGS.map(([name, desc]) => (
+            <li key={name} className="min-h-0! items-start!">
+              <span className="min-w-0 flex-1">
+                <span className="block text-[length:var(--t-ui)] text-ink">{name}</span>
+                <span className="meta">{desc}</span>
+              </span>
+              <span className="chip h-8! px-3! text-ok!">On</span>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

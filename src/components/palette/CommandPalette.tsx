@@ -30,7 +30,7 @@ function Highlight({ text, indices, offset = 0 }: { text: string; indices: numbe
 }
 
 const ITEM =
-  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[var(--r-pill)] px-3 text-[length:var(--t-ui)] text-narration data-[selected=true]:bg-accent-soft data-[selected=true]:text-ink';
+  'cmd-item flex min-h-9 cursor-pointer items-center gap-2 rounded-[var(--r-pill)] px-3 text-[length:var(--t-ui)] text-narration data-[selected=true]:bg-accent-soft data-[selected=true]:text-ink';
 
 export function CommandPalette() {
   const palette = useStore((s) => s.palette);
@@ -107,9 +107,9 @@ export function CommandPalette() {
               }}
               className="overflow-hidden rounded-[var(--r-lg)] border border-nm-border bg-surface raise-lg"
             >
-              <div className="relative p-3 pb-2">
+              <div className="relative p-2">
                 {mode !== 'files' && (
-                  <span className="pointer-events-none absolute top-1/2 left-7 -translate-y-1/2 pt-0.5 text-accent">
+                  <span className="pointer-events-none absolute top-1/2 left-6 -translate-y-1/2 text-accent">
                     {mode === 'commands' ? <ChevronRight className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
                   </span>
                 )}
@@ -176,7 +176,7 @@ export function CommandPalette() {
                     );
                   })}
               </Command.List>
-              <div className="flex items-center gap-3 border-t border-line-quiet px-5 py-2.5 text-[length:var(--t-xs)] text-muted max-[600px]:hidden">
+              <div className="flex items-center gap-3 border-t border-line-quiet px-4 py-2 text-[length:var(--t-xs)] text-muted max-[600px]:hidden">
                 <span className="flex items-center gap-1">
                   <CornerDownLeft className="h-3 w-3" /> select
                 </span>

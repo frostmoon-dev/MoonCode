@@ -32,7 +32,7 @@ export function useEditorOptions(): editor.IStandaloneEditorConstructionOptions 
       tabSize: 2,
       automaticLayout: true,
       scrollBeyondLastLine: false,
-      padding: { top: 10 },
+      padding: { top: 8 },
       renderLineHighlight: 'all',
       fixedOverflowWidgets: true,
       'semanticHighlighting.enabled': true,

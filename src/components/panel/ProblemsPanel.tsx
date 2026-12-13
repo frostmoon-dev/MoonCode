@@ -34,11 +34,11 @@ export function ProblemsPanel() {
       {byFile.map(([path, list]) => (
         <div key={path}>
           <button className="row w-[calc(100%-16px)]! text-left" onClick={() => setCollapsed((c) => ({ ...c, [path]: !c[path] }))}>
-            <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-muted ${collapsed[path] ? '' : 'rotate-90'}`} />
-            <FileIcon path={path} className="h-3.5 w-3.5" />
+            <ChevronRight className={`h-4 w-4 shrink-0 text-muted ${collapsed[path] ? '' : 'rotate-90'}`} />
+            <FileIcon path={path} className="h-4 w-4" />
             <span className="text-ink">{basename(path)}</span>
             <span className="text-[length:var(--t-xs)] text-muted">{dirname(path)}</span>
-            <span className="num rounded-full bg-fill px-1.5 text-[11px] text-muted">{list.length}</span>
+            <span className="num rounded-full bg-fill px-2 text-[11px] text-muted">{list.length}</span>
           </button>
           {!collapsed[path] &&
             list.map((p, i) => {
@@ -46,12 +46,12 @@ export function ProblemsPanel() {
               return (
                 <button
                   key={i}
-                  className="mx-2 flex min-h-7 w-[calc(100%-16px)] items-start gap-2 rounded-[var(--r-sm)] py-1 pr-3 pl-9 text-left hover:bg-fill"
+                  className="mx-2 flex min-h-8 w-[calc(100%-16px)] items-start gap-2 rounded-[var(--r-sm)] py-1 pr-3 pl-8 text-left hover:bg-fill"
                   onClick={() => void useStore.getState().openAt(p.path, p.line, p.col)}
                 >
-                  <Icon className="mt-0.5 h-3.5 w-3.5 shrink-0" style={{ color }} />
+                  <Icon className="mt-1 h-4 w-4 shrink-0" style={{ color }} />
                   <span className="text-ink">{p.message}</span>
-                  <span className="num shrink-0 text-[length:var(--t-xs)] whitespace-nowrap text-muted">
+                  <span className="num ml-auto shrink-0 text-right text-[length:var(--t-xs)] whitespace-nowrap text-muted">
                     {p.source ?? 'ts'}
                     {p.code ? `(${p.code})` : ''} [Ln {p.line}, Col {p.col}]
                   </span>

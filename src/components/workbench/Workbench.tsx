@@ -13,7 +13,7 @@ export function Workbench() {
   return (
     <div className="flex h-full flex-col overflow-hidden text-ink">
       <TitleBar />
-      <div className="relative flex min-h-0 flex-1 gap-2 p-2 max-[600px]:gap-1.5 max-[600px]:p-1.5">
+      <div className="relative flex min-h-0 flex-1 gap-2 p-2">
         <ActivityBar />
         <Sidebar />
         <main className="flex min-w-0 flex-1 flex-col gap-2">

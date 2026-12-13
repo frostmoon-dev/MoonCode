@@ -62,7 +62,7 @@ function WorkspacesDialog() {
                 Open
               </button>
             )}
-            <button type="button" className="icon-btn h-10! w-10!" aria-label={`Delete ${r.name} from this browser`} title="Delete from this browser" onClick={() => void remove(r.name)}>
+            <button type="button" className="icon-btn" aria-label={`Delete ${r.name} from this browser`} title="Delete from this browser" onClick={() => void remove(r.name)}>
               <Trash2 className="h-4 w-4" />
             </button>
           </li>
@@ -175,9 +175,9 @@ function CloneDialog() {
 
   return (
     <Modal open={open} onClose={() => st().setGitDialog(null)} title="Clone a repository" titleId="clone-title" locked={busy} wide>
-      <form onSubmit={(e) => void submit(e)} noValidate>
-        <p className="mb-4 text-narration">The files are copied into this browser, so you can edit, commit and push from this device.</p>
-        <div className="field mb-4">
+      <form onSubmit={(e) => void submit(e)} noValidate className="flex flex-col gap-4">
+        <p className="text-narration">The files are copied into this browser, so you can edit, commit and push from this device.</p>
+        <div className="field">
           <label htmlFor={urlId}>Repository address</label>
           <input
             id={urlId}
@@ -204,7 +204,7 @@ function CloneDialog() {
             </p>
           )}
         </div>
-        <div className="field mb-4">
+        <div className="field">
           <label htmlFor={tokenId}>
             Access token <span className="font-normal text-muted">(only for private repositories)</span>
           </label>
@@ -221,7 +221,7 @@ function CloneDialog() {
           />
           <p className="hint">Used for this clone only and never saved. If a private repository needs one, you’ll be asked.</p>
         </div>
-        <label className="check mb-2">
+        <label className="check">
           <input type="checkbox" checked={full} disabled={busy} onChange={(e) => setFull(e.target.checked)} />
           <span>
             Download the full history
@@ -230,7 +230,7 @@ function CloneDialog() {
         </label>
 
         {progress && (
-          <div className="mt-4" role="status" aria-live="polite">
+          <div role="status" aria-live="polite">
             <div className="mb-2 flex justify-between text-[length:var(--t-sm)]">
               <span>{progress.phase}…</span>
               {progress.pct !== null && <span className="num text-muted">{progress.pct}%</span>}
@@ -241,7 +241,7 @@ function CloneDialog() {
           </div>
         )}
         {error && (
-          <p id={errId} role="alert" className="error-text mt-4">
+          <p id={errId} role="alert" className="error-text">
             {error}
           </p>
         )}
@@ -290,17 +290,18 @@ function TokenDialog() {
   return (
     <Modal open={!!req} onClose={() => finish(undefined)} title={req?.retry ? 'That token didn’t work' : `Sign in to ${req?.host ?? ''}`} titleId="token-title">
       <form
+        className="flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
           if (token.trim()) finish(token.trim());
         }}
       >
-        <p className="mb-4 text-narration">
+        <p className="text-narration">
           {req?.retry
             ? 'The host refused it. Check that it hasn’t expired and can read and write this repository.'
             : `${req?.host} needs an access token for this. It’s sent through MoonCode’s relay for this request only.`}
         </p>
-        <div className="field mb-3">
+        <div className="field">
           <label htmlFor={inputId}>Access token</label>
           <input
             id={inputId}
@@ -315,7 +316,7 @@ function TokenDialog() {
           />
           {help && (
             <a className="hint inline-flex items-center gap-1 text-accent!" href={help.url} target="_blank" rel="noreferrer">
-              {help.label} <ExternalLink className="h-3.5 w-3.5" />
+              {help.label} <ExternalLink className="h-4 w-4" />
             </a>
           )}
         </div>

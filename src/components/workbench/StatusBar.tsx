@@ -6,7 +6,7 @@ import { useThemeMode } from '../../themes/mode';
 import { languageForPath, languageLabel } from '../../monaco/languages';
 
 function Item({ children, onClick, title, className = '' }: { children: ReactNode; onClick?: () => void; title?: string; className?: string }) {
-  const cls = `flex h-full items-center gap-1.5 rounded-[var(--r-pill)] px-2.5 whitespace-nowrap ${className}`;
+  const cls = `status-item flex items-center gap-2 rounded-[var(--r-pill)] px-2 whitespace-nowrap ${className}`;
   return onClick ? (
     <button type="button" title={title} onClick={onClick} className={`${cls} hover:bg-[color-mix(in_srgb,var(--nav-ink)_10%,transparent)] focus-visible:outline-[var(--nav-ink)]`}>
       {children}
@@ -36,31 +36,31 @@ export function StatusBar() {
   const lang = tab ? languageLabel(languageForPath(tab.path)) : null;
 
   return (
-    <footer className="flex h-7 shrink-0 items-center justify-between overflow-hidden bg-status px-1.5 text-[length:var(--t-xs)] text-status-ink">
-      <div className="flex h-full min-w-0 items-center gap-0.5 py-0.5">
+    <footer className="flex min-h-8 shrink-0 items-center justify-between overflow-x-auto bg-status px-2 text-[length:var(--t-xs)] text-status-ink [scrollbar-width:none]">
+      <div className="flex min-w-0 items-center gap-1 py-1">
         <Item title="Workspace" onClick={() => showView('explorer')}>
-          <span className="font-semibold">{workspace?.name ?? 'No folder'}</span>
+          <span className="max-w-[140px] truncate font-semibold">{workspace?.name ?? 'No folder'}</span>
         </Item>
         <Item title="Source control" onClick={() => showView('scm')}>
-          <GitBranch className="h-3.5 w-3.5" />
+          <GitBranch className="h-4 w-4 shrink-0" />
           {git?.branch ?? 'main'}
           {changes > 0 ? '*' : ''}
-          {changes > 0 && <span className="opacity-80">· {changes}</span>}
+          {changes > 0 && <span className="num opacity-80">· {changes}</span>}
           {!!git?.ahead && <span className="num opacity-80">↑{git.ahead}</span>}
         </Item>
         <Item title="Problems" onClick={() => showPanel('problems')}>
-          <XCircle className="h-3.5 w-3.5" /> {errors}
-          <AlertTriangle className="ml-1 h-3.5 w-3.5" /> {warnings}
+          <XCircle className="h-4 w-4 shrink-0" /> <span className="num">{errors}</span>
+          <AlertTriangle className="ml-1 h-4 w-4 shrink-0" /> <span className="num">{warnings}</span>
         </Item>
         <Item title={terminalMode === 'pty' ? 'Terminal connected to local shell' : 'Terminal running simulated shell'} onClick={() => showPanel('terminal')} className="max-[600px]:hidden">
-          {terminalMode === 'pty' ? <Radio className="h-3.5 w-3.5" /> : <TerminalSquare className="h-3.5 w-3.5" />}
+          {terminalMode === 'pty' ? <Radio className="h-4 w-4 shrink-0" /> : <TerminalSquare className="h-4 w-4 shrink-0" />}
           {terminalMode === 'pty' ? 'Local shell' : terminalMode === 'connecting' ? 'Connecting…' : 'Simulated shell'}
         </Item>
       </div>
-      <div className="ml-2 flex h-full items-center gap-0.5 py-0.5 max-[600px]:hidden">
+      <div className="ml-2 flex items-center gap-1 py-1 max-[600px]:hidden">
         {tab && (
           <>
-            <Item title="Go to line" onClick={() => openPalette('commands')}>
+            <Item title="Go to line" onClick={() => openPalette('commands')} className="num">
               Ln {cursor.line}, Col {cursor.col}
               {cursor.selected > 0 && ` (${cursor.selected} selected)`}
             </Item>
@@ -71,11 +71,11 @@ export function StatusBar() {
           </>
         )}
         <Item title={pref === 'system' ? `Colour mode: following the device (${mode})` : `Colour mode: ${mode}`} onClick={() => showView('appearance')}>
-          {mode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+          {mode === 'dark' ? <Moon className="h-4 w-4 shrink-0" /> : <Sun className="h-4 w-4 shrink-0" />}
           {pref === 'system' ? 'Auto' : mode === 'dark' ? 'Dark' : 'Light'}
         </Item>
         <Item title="Notifications" onClick={() => showPanel('output')}>
-          <Bell className="h-3.5 w-3.5" />
+          <Bell className="h-4 w-4 shrink-0" />
         </Item>
       </div>
     </footer>

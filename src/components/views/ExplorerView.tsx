@@ -69,7 +69,7 @@ function InlineInput({ depth, kind, initial, onSubmit, onCancel }: {
         onKeyDown={onKey}
         onBlur={() => finish(true)}
         data-inline
-        className="ml-1 h-6 min-w-0 flex-1 rounded-[var(--r-pill)] border border-accent bg-surface px-2 text-[length:var(--t-ui)] text-ink outline-none"
+        className="ml-1 h-6 min-w-0 flex-1 rounded-[var(--r-sm)] border border-accent bg-surface px-2 text-[length:var(--t-ui)] text-ink outline-none"
       />
     </div>
   );
@@ -267,7 +267,7 @@ export function ExplorerView() {
       <div className="flex min-h-10 shrink-0 items-center gap-1 pr-2 pl-4">
         <button
           type="button"
-          className="ws-btn -ml-2 flex min-w-0 flex-1 items-center gap-1 rounded-[var(--r-pill)] px-2 text-left text-[length:var(--t-sm)] font-semibold text-narration hover:bg-fill hover:text-ink"
+          className="ws-btn -ml-2 flex min-w-0 flex-1 items-center gap-1 rounded-[var(--r-sm)] px-2 text-left text-[length:var(--t-sm)] font-semibold text-narration hover:bg-fill hover:text-ink"
           title="Switch workspace or clone a repository"
           onClick={() => st().setGitDialog('workspaces')}
         >
@@ -314,7 +314,7 @@ export function ExplorerView() {
       {menu && (
           <ul
             role="menu"
-            className="fixed z-50 min-w-[220px] rounded-[var(--r-md)] border border-line-control bg-raised p-2 raise-lg"
+            className="fixed z-50 min-w-[220px] rounded-[var(--r-md)] border border-line-control bg-raised p-1 raise-lg"
             style={{ left: Math.min(menu.x, window.innerWidth - 230), top: Math.min(menu.y, window.innerHeight - 220) }}
             onMouseDown={(e) => e.stopPropagation()}
           >

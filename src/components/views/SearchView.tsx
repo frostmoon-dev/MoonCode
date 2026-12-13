@@ -184,8 +184,8 @@ export function SearchView() {
                     <span className="truncate">
                       {lead > 0 && '…'}
                       {h.text.slice(lead, h.start).trimStart()}
-                      <mark className={`rounded-[var(--r-pill)] px-1 text-ink ${showReplace && replace ? 'bg-[var(--diff-removed)] line-through' : 'bg-spark-tint'}`}>{h.text.slice(h.start, h.end)}</mark>
-                      {showReplace && replace && <mark className="rounded-[var(--r-pill)] bg-[var(--diff-added)] px-1 text-ink">{replace}</mark>}
+                      <mark className={`rounded-[var(--r-xs)] px-1 text-ink ${showReplace && replace ? 'bg-[var(--diff-removed)] line-through' : 'bg-spark-tint'}`}>{h.text.slice(h.start, h.end)}</mark>
+                      {showReplace && replace && <mark className="rounded-[var(--r-xs)] bg-[var(--diff-added)] px-1 text-ink">{replace}</mark>}
                       {h.text.slice(h.end, h.end + 80)}
                     </span>
                   </button>

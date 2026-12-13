@@ -26,7 +26,7 @@ export function TitleBar() {
       <span className="brand">MoonCode</span>
       <button
         type="button"
-        className="hidden min-h-8 max-w-[220px] items-center gap-1 truncate rounded-[var(--r-pill)] px-3 py-1 text-[length:var(--t-sm)] text-nav-muted hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] hover:text-nav-ink sm:inline-flex"
+        className="hidden min-h-8 max-w-[220px] items-center gap-1 truncate rounded-[var(--r-sm)] px-3 py-1 text-[length:var(--t-sm)] text-nav-muted hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] hover:text-nav-ink sm:inline-flex"
         title="Switch workspace or clone a repository"
         onClick={() => useStore.getState().setGitDialog('workspaces')}
       >

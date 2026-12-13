@@ -1,64 +1,226 @@
 @import 'tailwindcss';
 
 /*
- * Theme tokens. Every color the UI uses comes from a --mc-* variable so a
- * theme preset (src/themes) can restyle the whole workbench live by writing
- * new values on :root. Defaults below are the "Moon Dark" preset.
+ * Design tokens from docs/foundations.md (section 3).
+ * Switches live on <html>: data-theme, data-palette, data-corners,
+ * data-surface, data-density. Each switch changes one thing only.
+ * public/theme-init.js sets them before first paint.
  */
+
+/* 3.3 Type scale (rem, so the browser's text size scales everything) */
 :root {
-  --mc-canvas: #0d1017;
-  --mc-surface: #121620;
-  --mc-surface-2: #171c28;
-  --mc-elevated: #1c2230;
-  --mc-line: #232a3a;
-  --mc-fg: #d7dce8;
-  --mc-muted: #7d8699;
-  --mc-accent: #8ab4ff;
-  --mc-accent-fg: #0d1017;
-  --mc-hover: #ffffff0f;
-  --mc-selection: #8ab4ff26;
-  --mc-danger: #ff6b81;
-  --mc-warning: #ffcb6b;
-  --mc-success: #7fdc9a;
-  --mc-status: #1a2133;
-  --mc-status-fg: #b8c2d9;
-  --mc-glow-1: #5b7cff;
-  --mc-glow-2: #b86bff;
+  --t-xs: 0.75rem;
+  --t-sm: 0.8125rem;
+  --t-ui: 0.875rem;
+  --t-base: 0.9375rem;
+  --t-md: 1.0625rem;
+  --t-lg: 1.25rem;
+  --t-xl: 1.625rem;
+  --t-2xl: 2.375rem;
+  --lh-tight: 1.15;
+  --lh-ui: 1.5;
+  --lh-read: 1.72;
+  --lh-code: 1.55;
 
-  /* Flair knobs (written by the Flair customizer) */
-  --mc-panel-opacity: 1;
-  --mc-blur: 0px;
-  --mc-glow-strength: 0.35;
-  --mc-font-ui: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Menlo, monospace;
+  /* 3.2 Fonts (self-hosted) */
+  --font: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
+  --chat-font: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
+  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
 
+  /* 3.4 Spacing: 4px steps only */
+  --s1: 4px;
+  --s2: 8px;
+  --s3: 12px;
+  --s4: 16px;
+  --s5: 24px;
+  --s6: 32px;
+  --s7: 48px;
+  --s8: 64px;
+  --s9: 96px;
+
+  /* 3.5 Corners: Sharp is the IDE default */
+  --r-sm: 4px;
+  --r-md: 6px;
+  --r-lg: 8px;
+  --r-pill: 6px;
+
+  /* 3.6 Density: Compact is the IDE default */
+  --row-h: 24px;
+  --tab-h: 32px;
+  --ctl-h: 28px;
+  --bar-h: 22px;
+
+  /* 3.11 Motion */
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 160ms;
+  --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
+}
+
+:root[data-corners='soft'] {
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-pill: 10px;
+}
+:root[data-corners='round'] {
+  --r-sm: 16px;
+  --r-md: 20px;
+  --r-lg: 28px;
+  --r-pill: 999px;
+}
+
+:root[data-density='comfortable'] {
+  --row-h: 32px;
+  --tab-h: 36px;
+  --ctl-h: 36px;
+  --bar-h: 26px;
+}
+
+/* 3.7 Core colour tokens: Nightshade (default palette) */
+:root,
+:root[data-palette='nightshade'] {
+  color-scheme: light;
+  --bg: #efebf2;
+  --surface: #f8f5f9;
+  --raised: #ffffff;
+  --fill: #e6e0eb;
+  --fill-strong: #dad2e1;
+  --ink: #1e1828;
+  --narration: #3d3448;
+  --muted: #5f5469;
+  --primary: #2a2238;
+  --primary-hover: #3a3050;
+  --on-primary: #f8f5f9;
+  --accent: #8c3d6a;
+  --accent-hover: #73305a;
+  --on-accent: #ffffff;
+  --danger: #9b2c3e;
+  --ok: #2f6646;
+  --spark: #6e4a0a;
+  --spark-tint: #f6ead6;
+  --scrim: rgba(18, 12, 28, 0.5);
+}
+:root[data-theme='dark'],
+:root[data-theme='dark'][data-palette='nightshade'] {
   color-scheme: dark;
+  --bg: #16131f;
+  --surface: #1f1b29;
+  --raised: #251f2f;
+  --fill: #221d2c;
+  --fill-strong: #2c2638;
+  --ink: #f3dce7;
+  --narration: #e3cad6;
+  --muted: #cdb7c5;
+  --primary: #f0d9e4;
+  --primary-hover: #f8e8ef;
+  --on-primary: #241e2e;
+  --accent: #f4c3da;
+  --accent-hover: color-mix(in srgb, var(--accent) 70%, var(--ink));
+  --on-accent: #241e2e;
+  --danger: #fda2ae;
+  --ok: #93c9a8;
+  --spark: #ebc98a;
+  --spark-tint: #30271a;
+  --scrim: rgba(8, 6, 14, 0.7);
 }
 
+/* Derived tokens: the same formulas for every palette */
+:root {
+  --line-quiet: color-mix(in srgb, var(--ink) 8%, transparent);
+  --line: color-mix(in srgb, var(--ink) 14%, transparent);
+  --line-strong: color-mix(in srgb, var(--ink) 32%, transparent);
+  --line-hover: color-mix(in srgb, var(--ink) 45%, transparent);
+  --line-control: color-mix(in srgb, var(--ink) 50%, transparent);
+  --line-control-hover: color-mix(in srgb, var(--ink) 72%, transparent);
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--surface));
+  --bg-desk: color-mix(in srgb, var(--bg) 93%, var(--ink));
+  --shadow-ink: var(--ink);
+  --shadow-1: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--shadow-ink) 5%, transparent);
+  --shadow-2: 0 6px 14px color-mix(in srgb, var(--shadow-ink) 7%, transparent), 0 20px 44px color-mix(in srgb, var(--shadow-ink) 13%, transparent);
+  --nav-bg: var(--primary);
+  --nav-ink: var(--on-primary);
+  --nav-muted: color-mix(in srgb, var(--on-primary) 74%, var(--primary));
+  --sidebar-bg: color-mix(in srgb, var(--surface) 50%, var(--bg));
+  /* IDE surface map (3.7) */
+  --status-bg: var(--primary);
+  --status-ink: var(--on-primary);
+  --selection: color-mix(in srgb, var(--accent) 28%, transparent);
+  --current-line: color-mix(in srgb, var(--ink) 4%, transparent);
+  --diff-added: color-mix(in srgb, var(--ok) 14%, var(--surface));
+  --diff-removed: color-mix(in srgb, var(--danger) 14%, var(--surface));
+}
+:root[data-theme='dark'] {
+  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
+  --bg-desk: color-mix(in srgb, var(--bg) 82%, #000);
+  --shadow-ink: #000;
+  --nav-bg: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --nav-ink: var(--ink);
+  --nav-muted: var(--muted);
+  --status-bg: var(--nav-bg);
+  --status-ink: var(--nav-ink);
+}
+:root[data-surface='flat'] {
+  --shadow-1: none;
+  --shadow-2: none;
+}
+
+/*
+ * Tailwind colour names. New code uses the doc's names (bg, surface, raised,
+ * ink, …). The older names below them map onto the same tokens until every
+ * component has been moved over.
+ */
 @theme inline {
-  --color-canvas: var(--mc-canvas);
-  --color-surface: color-mix(in srgb, var(--mc-surface) calc(var(--mc-panel-opacity) * 100%), transparent);
-  --color-surface-2: color-mix(in srgb, var(--mc-surface-2) calc(var(--mc-panel-opacity) * 100%), transparent);
-  --color-elevated: color-mix(in srgb, var(--mc-elevated) calc(var(--mc-panel-opacity) * 100% + 10%), transparent);
-  --color-line: var(--mc-line);
-  --color-fg: var(--mc-fg);
-  --color-muted: var(--mc-muted);
-  --color-accent: var(--mc-accent);
-  --color-accent-fg: var(--mc-accent-fg);
-  --color-hover: var(--mc-hover);
-  --color-selection: var(--mc-selection);
-  --color-danger: var(--mc-danger);
-  --color-warning: var(--mc-warning);
-  --color-success: var(--mc-success);
-  --color-status: color-mix(in srgb, var(--mc-status) calc(var(--mc-panel-opacity) * 100%), transparent);
-  --color-status-fg: var(--mc-status-fg);
-  --font-ui: var(--mc-font-ui);
-  --font-mono: var(--mc-font-mono);
-}
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-raised: var(--raised);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-ink: var(--ink);
+  --color-narration: var(--narration);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-on-accent: var(--on-accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-danger: var(--danger);
+  --color-ok: var(--ok);
+  --color-spark: var(--spark);
+  --color-spark-tint: var(--spark-tint);
+  --color-line: var(--line);
+  --color-line-quiet: var(--line-quiet);
+  --color-line-strong: var(--line-strong);
+  --color-line-control: var(--line-control);
+  --color-bg-desk: var(--bg-desk);
+  --color-sidebar: var(--sidebar-bg);
+  --color-nav: var(--nav-bg);
+  --color-nav-ink: var(--nav-ink);
+  --color-status: var(--status-bg);
+  --color-status-ink: var(--status-ink);
+  --color-selection: var(--selection);
 
-@utility glass {
-  backdrop-filter: blur(var(--mc-blur)) saturate(140%);
-  -webkit-backdrop-filter: blur(var(--mc-blur)) saturate(140%);
+  /* Older names, mapped onto the tokens above */
+  --color-canvas: var(--bg);
+  --color-surface-2: var(--bg);
+  --color-elevated: var(--raised);
+  --color-fg: var(--ink);
+  --color-accent-fg: var(--on-accent);
+  --color-hover: var(--fill);
+  --color-warning: var(--spark);
+  --color-success: var(--ok);
+  --color-status-fg: var(--status-ink);
+
+  --font-ui: var(--font);
+  --font-display: var(--font-display);
+  --font-mono: var(--mono);
+  --radius-sm: var(--r-sm);
+  --radius-md: var(--r-md);
+  --radius-lg: var(--r-lg);
+  --shadow-1: var(--shadow-1);
+  --shadow-2: var(--shadow-2);
 }
 
 html,
@@ -70,29 +232,48 @@ body,
 }
 
 body {
-  background: var(--mc-canvas);
-  color: var(--mc-fg);
-  font-family: var(--mc-font-ui);
-  font-size: 13px;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  font-size: var(--t-sm);
+  line-height: var(--lh-ui);
   -webkit-font-smoothing: antialiased;
 }
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--mc-muted) 40%, transparent) transparent;
+  scrollbar-color: var(--line-strong) transparent;
 }
 
 ::selection {
-  background: var(--mc-selection);
+  background: var(--selection);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* 3.11: reduced motion stops everything */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 /* Range slider themed from tokens */
 .mc-slider {
   appearance: none;
   height: 4px;
-  border-radius: 999px;
-  background: linear-gradient(to right, var(--mc-accent) var(--pct), var(--mc-line) var(--pct));
-  outline: none;
+  border-radius: var(--r-pill);
+  background: linear-gradient(to right, var(--accent) var(--pct), var(--line-strong) var(--pct));
   cursor: pointer;
 }
 .mc-slider::-webkit-slider-thumb {
@@ -100,30 +281,25 @@ body {
   width: 14px;
   height: 14px;
   border-radius: 999px;
-  background: var(--mc-fg);
-  border: 2px solid var(--mc-accent);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc-accent) 25%, transparent);
+  background: var(--raised);
+  border: 2px solid var(--accent);
 }
 .mc-slider::-moz-range-thumb {
   width: 12px;
   height: 12px;
   border-radius: 999px;
-  background: var(--mc-fg);
-  border: 2px solid var(--mc-accent);
+  background: var(--raised);
+  border: 2px solid var(--accent);
 }
 
-/* Monaco widgets: rounded to match the workbench */
+/* Floating editor widgets get --r-lg, like every floating thing (3.5) */
 .monaco-editor .suggest-widget,
 .monaco-editor .monaco-hover {
-  border-radius: 8px;
+  border-radius: var(--r-lg);
   overflow: hidden;
 }
 
-/* xterm container */
 .xterm {
-  padding: 6px 0 0 10px;
+  padding: var(--s1) 0 0 var(--s3);
   height: 100%;
-}
-.xterm .xterm-viewport {
-  background-color: transparent !important;
 }

@@ -25,20 +25,15 @@ function monacoThemeFor(theme: ThemePreset, flair: FlairSettings) {
   };
 }
 
-/** Writes the preset + flair settings to CSS variables and Monaco in one pass. */
+/**
+ * Applies the editor (Monaco) theme and editor font.
+ *
+ * Interface colours no longer come from here: they are the design tokens in
+ * src/index.css, switched by data-theme / data-palette on <html>.
+ */
 export function applyTheme(flair: FlairSettings) {
   const theme = getTheme(flair.themeId);
-  const root = document.documentElement;
-  for (const [key, value] of Object.entries(theme.ui)) root.style.setProperty(`--mc-${key}`, value);
-  root.style.setProperty('--mc-panel-opacity', String(flair.glass ? flair.panelOpacity : 1));
-  root.style.setProperty('--mc-blur', `${flair.glass ? flair.blur : 0}px`);
-  root.style.setProperty('--mc-glow-strength', String(flair.glow ? flair.glowStrength : 0));
-  root.style.setProperty('--mc-font-mono', FONT_CHOICES.find((f) => f.id === flair.fontId)?.stack ?? FONT_CHOICES[0].stack);
-  root.style.setProperty('--mc-anim-speed', String(flair.animSpeed));
-  root.style.colorScheme = theme.dark ? 'dark' : 'light';
-  root.dataset.theme = theme.id;
-  root.dataset.glass = String(flair.glass);
-
+  document.documentElement.style.setProperty('--mc-font-mono', FONT_CHOICES.find((f) => f.id === flair.fontId)?.stack ?? FONT_CHOICES[0].stack);
   monaco.editor.defineTheme(theme.monacoThemeName, monacoThemeFor(theme, flair));
   monaco.editor.setTheme(theme.monacoThemeName);
   return theme;

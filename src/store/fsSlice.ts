@@ -1,7 +1,7 @@
 import type { StateCreator } from 'zustand';
 import type { AppState } from './index';
 import type { FileNode } from './types';
-import type { EntryKind, FsProvider } from '../fs/types';
+import type { EntryKind, FsProvider, WorkspaceKind } from '../fs/types';
 import { MemoryProvider } from '../fs/memoryProvider';
 import { FsAccessProvider } from '../fs/fsAccessProvider';
 import { basename, dirname, isInside, isValidName, join, reparent } from '../lib/path';
@@ -9,8 +9,26 @@ import { basename, dirname, isInside, isValidName, join, reparent } from '../lib
 let provider: FsProvider | null = null;
 export const getProvider = () => provider;
 
+/** Which workspace to reopen after a reload. Local folders can't be reopened without a new pick. */
+const LAST_WORKSPACE_KEY = 'mooncode:last-workspace';
+function rememberWorkspace(kind: WorkspaceKind, name: string) {
+  try {
+    if (kind === 'local') return;
+    localStorage.setItem(LAST_WORKSPACE_KEY, JSON.stringify({ kind, name }));
+  } catch {
+    /* storage unavailable */
+  }
+}
+function lastWorkspace(): { kind: WorkspaceKind; name: string } | null {
+  try {
+    return JSON.parse(localStorage.getItem(LAST_WORKSPACE_KEY) ?? 'null');
+  } catch {
+    return null;
+  }
+}
+
 export interface FsSlice {
-  workspace: { name: string; kind: 'memory' | 'local' } | null;
+  workspace: { name: string; kind: WorkspaceKind } | null;
   entries: Record<string, FileNode>;
   /**
    * Source-control baseline: file contents when the workspace was opened or
@@ -21,7 +39,11 @@ export interface FsSlice {
   selectedPath: string | null;
   fsBusy: boolean;
 
-  initWorkspace: () => Promise<void>;
+  /** Opens the last workspace (a cloned repository or the sample). Pass true to go straight to the sample. */
+  initWorkspace: (sampleOnly?: boolean) => Promise<void>;
+  mountProvider: (p: FsProvider) => Promise<void>;
+  /** Reads the file list again and reloads open files from storage (after a pull). */
+  reloadWorkspace: () => Promise<void>;
   openLocalFolder: () => Promise<void>;
   resetSampleWorkspace: () => Promise<void>;
   ensureLoaded: (path: string) => Promise<string | undefined>;
@@ -61,7 +83,11 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
       });
       get().pruneTabs((path) => entries[path]?.kind === 'file');
       if (!sameWorkspace) get().resetEditors();
-      get().log('info', `Opened workspace "${p.name}" (${listed.length} entries, ${p.kind === 'memory' ? 'browser storage' : 'local folder'})`);
+      // Files load lazily in some workspaces; load the ones already open in tabs.
+      for (const path of new Set(get().groups.flatMap((g) => g.tabs.map((t) => t.path)))) await get().ensureLoaded(path);
+      rememberWorkspace(p.kind, p.name);
+      const where = p.kind === 'memory' ? 'browser storage' : p.kind === 'git' ? 'git repository in this browser' : 'local folder';
+      get().log('info', `Opened workspace "${p.name}" (${listed.length} entries, ${where})`);
     } finally {
       set({ fsBusy: false });
     }
@@ -75,8 +101,32 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
     selectedPath: null,
     fsBusy: false,
 
-    async initWorkspace() {
+    async initWorkspace(sampleOnly) {
+      const last = sampleOnly ? null : lastWorkspace();
+      if (last?.kind === 'git' && (await get().openRepo(last.name))) return;
       await mount(new MemoryProvider());
+      set({ git: null });
+    },
+
+    async mountProvider(p) {
+      await mount(p);
+      if (p.kind !== 'git') set({ git: null });
+    },
+
+    async reloadWorkspace() {
+      if (!provider) return;
+      const loaded = Object.values(get().entries)
+        .filter((n) => n.kind === 'file' && n.content !== undefined)
+        .map((n) => n.path);
+      await mount(provider);
+      for (const path of loaded) {
+        if (!get().entries[path]) continue;
+        set((s) => {
+          const { [path]: _gone, ...baseline } = s.baseline;
+          return { baseline };
+        });
+        await get().ensureLoaded(path);
+      }
     },
 
     async openLocalFolder() {
@@ -103,9 +153,11 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
       if (!provider) return undefined;
       try {
         const text = await provider.readFile(path);
+        // Git workspaces diff against the last commit; the others against the file as first opened.
+        const base = provider.readBase ? await provider.readBase(path) : text;
         set((s) => ({
           entries: { ...s.entries, [path]: { ...s.entries[path], content: text, saved: text } },
-          baseline: path in s.baseline ? s.baseline : { ...s.baseline, [path]: text },
+          baseline: path in s.baseline || base === undefined ? s.baseline : { ...s.baseline, [path]: base },
         }));
         return text;
       } catch (e) {
@@ -128,6 +180,7 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
         await provider.writeFile(path, content);
         set((s) => ({ entries: { ...s.entries, [path]: { ...s.entries[path], saved: content } } }));
         get().log('info', `Saved ${path}`);
+        get().refreshGit();
         return true;
       } catch (e) {
         get().toast('error', `Could not save ${basename(path)}`, errMsg(e));
@@ -177,6 +230,7 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
         return { entries, expanded, selectedPath: path };
       });
       get().log('info', `Created ${kind === 'file' ? 'file' : 'folder'} ${path}`);
+      get().refreshGit();
       return path;
     },
 
@@ -210,6 +264,7 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
       });
       get().remapTabs(move);
       get().log('info', `Renamed ${path} → ${to}`);
+      get().refreshGit();
       return true;
     },
 
@@ -229,6 +284,7 @@ export const createFsSlice: StateCreator<AppState, [], [], FsSlice> = (set, get)
       });
       get().pruneTabs((p) => !isInside(p, path));
       get().log('info', `Deleted ${path}`);
+      get().refreshGit();
     },
 
     toggleExpanded(path, open) {

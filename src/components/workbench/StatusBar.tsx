@@ -28,6 +28,7 @@ export function StatusBar() {
   const showView = (view: SidebarView) => useStore.setState({ activeView: view, sidebarVisible: true });
   const openPalette = useStore((s) => s.openPalette);
   const changes = useChanges().length;
+  const git = useStore((s) => s.git);
   const pref = useThemeMode((s) => s.pref);
   const mode = useThemeMode((s) => s.mode);
   const errors = problems.filter((p) => p.severity === 'error').length;
@@ -42,8 +43,10 @@ export function StatusBar() {
         </Item>
         <Item title="Source control" onClick={() => showView('scm')}>
           <GitBranch className="h-3.5 w-3.5" />
-          main{changes > 0 ? '*' : ''}
+          {git?.branch ?? 'main'}
+          {changes > 0 ? '*' : ''}
           {changes > 0 && <span className="opacity-80">· {changes}</span>}
+          {!!git?.ahead && <span className="num opacity-80">↑{git.ahead}</span>}
         </Item>
         <Item title="Problems" onClick={() => showPanel('problems')}>
           <XCircle className="h-3.5 w-3.5" /> {errors}

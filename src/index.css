@@ -426,6 +426,12 @@
   .gutter::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 40px; translate: -50% -50%; border-radius: var(--r-pill); background: transparent; }
   .gutter:hover::after, .gutter:focus-visible::after, .gutter[data-dragging]::after { background: var(--line-strong); }
 
+  /* Controls that appear on hover elsewhere are always shown on touch screens */
+  @media (hover: none) {
+    .touch-show { display: flex !important; opacity: 1 !important; }
+    .row { -webkit-touch-callout: none; }
+  }
+
   @media (pointer: coarse) {
     .btn, .btn-sm, .chip, .segmented button, .check { min-height: 44px; }
     .icon-btn, .nav-icon { width: 44px; height: 44px; }

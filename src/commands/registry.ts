@@ -52,6 +52,13 @@ export function getCommands(): Command[] {
     { id: 'theme.dark', category: 'Preferences', title: 'Use dark mode', run: () => setThemePref('dark') },
     { id: 'theme.system', category: 'Preferences', title: 'Follow the system light or dark setting', run: () => setThemePref('system') },
 
+    // Git
+    { id: 'git.clone', category: 'Git', title: 'Clone a repository…', run: () => s().setGitDialog('clone') },
+    { id: 'git.workspaces', category: 'Git', title: 'Switch workspace…', run: () => s().setGitDialog('workspaces') },
+    { id: 'git.commit', category: 'Git', title: 'Commit…', run: () => openView('scm') },
+    { id: 'git.pull', category: 'Git', title: 'Pull', run: () => (s().workspace?.kind === 'git' ? s().gitPull() : s().toast('info', 'Pull works in cloned repositories', 'Clone one first.')) },
+    { id: 'git.push', category: 'Git', title: 'Push', run: () => (s().workspace?.kind === 'git' ? s().gitPush() : s().toast('info', 'Push works in cloned repositories', 'Clone one first.')) },
+
     // Files
     { id: 'file.save', category: 'File', title: 'Save', keybinding: 'mod+s', run: saveActive },
     { id: 'file.saveAll', category: 'File', title: 'Save all', keybinding: 'mod+alt+s', run: () => s().saveAll() },

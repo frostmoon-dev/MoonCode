@@ -37,21 +37,44 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run preview`.
 
 > **Security:** the bridge gives whoever connects a shell as you. It binds to loopback only and refuses WebSocket connections from non-local origins.
 
-## Cloning repositories (in progress)
+## Cloning repositories
 
-Browsers can't talk to git hosts directly, so clones go through a small relay at `/git-proxy`:
+Clone a repository, edit it, commit and push, all in the browser. This works on an iPad or a phone with no computer.
 
-- **Hosted site (Vercel):** `api/git-proxy.ts`, so cloning works from a phone or tablet with no computer. Only pages from the same site may use it.
+1. Open **Clone a repository** (Welcome page, the Explorer's clone button, or the command palette).
+2. Paste an address: `owner/repo`, `https://github.com/owner/repo` or `git@github.com:owner/repo.git`.
+3. Edit and save files. Changed files show up in **Source control**.
+4. Fill in your name and email once, write a message and **Commit**.
+5. **Push**. MoonCode asks for an access token the first time.
+
+Each repository is kept in this browser (IndexedDB), so it is still there after a reload. Switch between repositories, the sample and a local folder from the workspace name in the title bar. Deleting a repository there removes it from this device only.
+
+**Access tokens.** For GitHub, make a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for just the repositories you need, with **Contents: Read and write**. Public repositories clone without one. A token is used for that request and never saved. You can choose to keep it until the tab closes.
+
+**Limits.**
+
+- Clones are shallow (latest commit only) unless you tick **Download the full history**.
+- **Pull** only fast-forwards, and only when you have no uncommitted changes.
+- Very large repositories can hit the hosted relay's 60-second limit, and a single push is limited to about 4 MB.
+- There is no real shell on the hosted site. The terminal is the simulated one.
+
+**iPad and iPhone.** Use the hosted site in Safari. Tap **Share → Add to Home Screen** to open MoonCode full screen like an app. Safari can clear a website's storage if it isn't used for a few weeks, so push your work when you finish. MoonCode asks the browser to keep its storage, but Safari decides.
+
+### How it works
+
+Browsers can't talk to git hosts directly, so git traffic goes through a small relay at `/git-proxy`:
+
+- **Hosted site (Vercel):** `api/git-proxy.ts`. Only pages from the same site may use it.
 - **Local:** the terminal bridge (`npm run server`) serves the same relay for `npm run dev`.
 
-Both share `server/gitRelay.ts`: only well-known git hosts (add more with `MOONCODE_GIT_HOSTS`), only the read-only clone and fetch endpoints, and an access token is forwarded for that one request and never stored or logged.
+Both share `server/gitRelay.ts`: only well-known git hosts (add more with `MOONCODE_GIT_HOSTS`), only git's clone, fetch and push endpoints, and an access token is forwarded for that one request and never stored or logged. The git work itself runs in the browser with [isomorphic-git](https://isomorphic-git.org) (`src/git/client.ts`, loaded only when you use git).
 
 ## Features
 
 - **Workbench:** a title bar with search and a light/dark switch, a rail of views, a resizable sidebar (Explorer, Search, Source control, Extensions, Appearance), split editor groups (right or down), a bottom panel (Terminal, Problems, Output) and a status bar. On phones the sidebar opens over the editor.
-- **Files:** a sample workspace kept in IndexedDB that works on first load, plus **Open Folder** for real local directories (File System Access API, Chrome/Edge). Create, rename, delete and save (`Ctrl/Cmd+S`).
+- **Files:** cloned repositories and a sample workspace, kept in IndexedDB, plus **Open Folder** for real local directories (File System Access API, Chrome/Edge on a computer). Create, rename, delete and save (`Ctrl/Cmd+S`). On touch screens, press and hold a file for its menu.
 - **Monaco:** bundled locally (no CDN). Cross-file TypeScript/JavaScript IntelliSense, live Problems, bracket pair colorization, minimap, sticky scroll, breadcrumbs, dirty-file dots and a side-by-side or inline diff view.
-- **Source Control:** an in-browser baseline. Edits show up as changes, diffs open in the editor, and you can discard changes or commit a new baseline.
+- **Source Control:** real git for cloned repositories (commit, pull, push, diff against the last commit, discard). For the sample and local folders, an in-browser baseline instead.
 - **Command palette:** `Ctrl/Cmd+Shift+P` for commands, `Ctrl/Cmd+P` for fuzzy file search, `:` to go to a line.
 - **Look:** the Nightshade design system (`docs/design-system.md`): soft neomorphic panes on a lavender-grey page, plum and gold accents, rounded corners. Light and dark modes follow your device unless you pick one. The editor's syntax colours and the terminal's colours are worked out from the same tokens and checked for contrast, so they change with the mode.
 - **Appearance:** colour mode (system, light, dark), editor font, text size, ligatures (off by default) and the editor options. Also `theme light|dark|system` in the simulated shell.

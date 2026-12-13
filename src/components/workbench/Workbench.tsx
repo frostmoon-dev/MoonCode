@@ -7,6 +7,7 @@ import { EditorArea } from '../editor/EditorArea';
 import { BottomPanel } from '../panel/BottomPanel';
 import { CommandPalette } from '../palette/CommandPalette';
 import { ConfirmDialog } from '../ui/ConfirmDialog';
+import { GitDialogs } from '../git/GitDialogs';
 
 export function Workbench() {
   return (
@@ -25,6 +26,7 @@ export function Workbench() {
       <StatusBar />
       <CommandPalette />
       <Toasts />
+      <GitDialogs />
       <ConfirmDialog />
     </div>
   );

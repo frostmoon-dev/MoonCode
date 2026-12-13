@@ -7,18 +7,20 @@ import { languageForPath } from '../../monaco/languages';
 import { registerEditor } from '../../monaco/editorRegistry';
 import { FONT_CHOICES } from '../../store/flairSlice';
 import { MONACO_THEME } from '../../themes/editorTheme';
+import { useIsNarrow } from '../../hooks';
 
 /** Monaco options from the editor settings. */
 export function useEditorOptions(): editor.IStandaloneEditorConstructionOptions {
   const f = useStore((s) => s.flair);
+  const narrow = useIsNarrow();
   return useMemo(
     () => ({
       fontFamily: FONT_CHOICES.find((x) => x.id === f.fontId)?.stack,
       fontSize: f.fontSize,
       lineHeight: Math.round(f.fontSize * 1.55),
       fontLigatures: f.ligatures,
-      minimap: { enabled: f.minimap, renderCharacters: false, scale: 1 },
-      wordWrap: f.wordWrap ? 'on' : 'off',
+      minimap: { enabled: f.minimap && !narrow, renderCharacters: false, scale: 1 },
+      wordWrap: f.wordWrap || narrow ? 'on' : 'off',
       bracketPairColorization: { enabled: f.bracketColors, independentColorPoolPerBracketType: true },
       guides: { bracketPairs: f.bracketColors ? 'active' : false, indentation: true },
       stickyScroll: { enabled: f.stickyScroll },
@@ -36,7 +38,7 @@ export function useEditorOptions(): editor.IStandaloneEditorConstructionOptions 
       'semanticHighlighting.enabled': true,
       scrollbar: { verticalScrollbarSize: 10, horizontalScrollbarSize: 10, useShadows: false },
     }),
-    [f],
+    [f, narrow],
   );
 }
 

@@ -26,6 +26,11 @@ import { App } from './App';
 startEditorTheme();
 // Monaco measures glyphs on first render; re-measure once web fonts arrive.
 void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
+// Monaco cancels its own promises on purpose (for example its Safari clipboard workaround on
+// iPad and iPhone). Those cancellations are expected, so they are not errors.
+window.addEventListener('unhandledrejection', (e) => {
+  if ((e.reason as { name?: string } | undefined)?.name === 'Canceled') e.preventDefault();
+});
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

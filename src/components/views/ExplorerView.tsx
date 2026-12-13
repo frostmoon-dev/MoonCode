@@ -70,6 +70,7 @@ function InlineInput({ depth, kind, initial, onSubmit, onCancel }: {
         aria-label={kind === 'dir' ? 'Folder name' : 'File name'}
         onKeyDown={onKey}
         onBlur={() => finish(true)}
+        data-inline
         className="ml-1 h-[20px] min-w-0 flex-1 rounded-sm border border-accent bg-canvas px-1 text-[13px] text-fg outline-none"
       />
     </div>

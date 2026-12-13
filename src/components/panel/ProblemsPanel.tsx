@@ -6,9 +6,9 @@ import { FileIcon } from '../../lib/fileIcon';
 import { basename, dirname } from '../../lib/path';
 
 const SEV = {
-  error: { Icon: XCircle, color: 'var(--mc-danger)' },
-  warning: { Icon: AlertTriangle, color: 'var(--mc-warning)' },
-  info: { Icon: Info, color: 'var(--mc-accent)' },
+  error: { Icon: XCircle, color: 'var(--danger)' },
+  warning: { Icon: AlertTriangle, color: 'var(--spark)' },
+  info: { Icon: Info, color: 'var(--accent)' },
 };
 
 export function ProblemsPanel() {

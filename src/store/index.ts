@@ -19,8 +19,14 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'mooncode:ui',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => localStorage),
+      // v2: Nightshade makes Courier Prime the code font; move the old default over once.
+      migrate: (persisted, version) => {
+        const p = (persisted ?? {}) as Partial<AppState>;
+        if (version < 2 && p.flair?.fontId === 'jetbrains') p.flair = { ...p.flair, fontId: 'courier' };
+        return p as AppState;
+      },
       // Only UI preferences and open tabs persist; file contents live in the FS provider.
       partialize: (s) => ({
         activeView: s.activeView,

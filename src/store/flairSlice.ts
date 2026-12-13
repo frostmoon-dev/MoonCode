@@ -3,6 +3,7 @@ import type { AppState } from './index';
 import { DEFAULT_THEME_ID, getTheme } from '../themes/presets';
 
 export const FONT_CHOICES = [
+  { id: 'courier', label: 'Courier Prime', stack: "'Courier Prime', ui-monospace, 'SF Mono', Consolas, monospace" },
   { id: 'jetbrains', label: 'JetBrains Mono', stack: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace" },
   { id: 'fira', label: 'Fira Code', stack: "'Fira Code', ui-monospace, monospace" },
   { id: 'cascadia', label: 'Cascadia Code', stack: "'Cascadia Code', 'Cascadia Mono', ui-monospace, monospace" },
@@ -41,7 +42,7 @@ export const DEFAULT_FLAIR: FlairSettings = {
   panelOpacity: 0.7,
   glow: true,
   glowStrength: 0.3,
-  fontId: 'jetbrains',
+  fontId: 'courier',
   fontSize: 13,
   ligatures: true,
   smoothCaret: true,

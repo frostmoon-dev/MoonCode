@@ -1,109 +1,77 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens from docs/foundations.md (section 3).
- * Switches live on <html>: data-theme, data-palette, data-corners,
- * data-surface, data-density. Each switch changes one thing only.
- * public/theme-init.js sets them before first paint.
+ * Nightshade design system (docs/design-system.md).
+ * Section 4 tokens are copied exactly; IDE-only tokens are derived from them
+ * further down. Light/dark lives on <html data-theme>, set before first paint
+ * by the inline script in index.html.
  */
 
-/* 3.3 Type scale (rem, so the browser's text size scales everything) */
+/* 4. Tokens (source of truth) */
 :root {
-  --t-xs: 0.75rem;
-  --t-sm: 0.8125rem;
-  --t-ui: 0.875rem;
-  --t-base: 0.9375rem;
-  --t-md: 1.0625rem;
-  --t-lg: 1.25rem;
-  --t-xl: 1.625rem;
-  --t-2xl: 2.375rem;
-  --lh-tight: 1.15;
-  --lh-ui: 1.5;
-  --lh-read: 1.72;
-  --lh-code: 1.55;
+  /* Fonts */
+  --font: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-display: "Instrument Serif", Georgia, "Times New Roman", serif;
+  --font-read: "Newsreader", Georgia, "Times New Roman", serif;
+  --mono: "Courier Prime", ui-monospace, "SF Mono", Consolas, monospace;
 
-  /* 3.2 Fonts (self-hosted) */
-  --font: 'Atkinson Hyperlegible Next Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-display: 'Instrument Serif', ui-serif, Georgia, serif;
-  --chat-font: 'Source Serif 4 Variable', ui-serif, Georgia, serif;
-  --mono: 'JetBrains Mono Variable', ui-monospace, Menlo, monospace;
+  /* Type scale (rem, so browser text size scales it) */
+  --t-xs: .75rem; --t-sm: .8125rem; --t-ui: .875rem; --t-base: .9375rem;
+  --t-md: 1.0625rem; --t-lg: 1.25rem; --t-xl: 1.625rem; --t-2xl: 2.375rem;
+  --lh-tight: 1.15; --lh-ui: 1.5; --lh-read: 1.72;
 
-  /* 3.4 Spacing: 4px steps only */
-  --s1: 4px;
-  --s2: 8px;
-  --s3: 12px;
-  --s4: 16px;
-  --s5: 24px;
-  --s6: 32px;
-  --s7: 48px;
-  --s8: 64px;
-  --s9: 96px;
+  /* Spacing */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px;
+  --s6: 32px; --s7: 48px; --s8: 64px; --s9: 96px;
+  --page: 1080px; --measure: 680px;
 
-  /* 3.5 Corners: Sharp is the IDE default */
-  --r-sm: 4px;
-  --r-md: 6px;
-  --r-lg: 8px;
-  --r-pill: 6px;
+  /* Shape */
+  --r-sm: 16px; --r-md: 20px; --r-lg: 28px; --r-pill: 999px;
 
-  /* 3.6 Density: Compact is the IDE default */
-  --row-h: 24px;
-  --tab-h: 32px;
-  --ctl-h: 28px;
-  --bar-h: 22px;
+  /* Motion */
+  --ease: cubic-bezier(.22, 1, .36, 1); --dur: 160ms;
 
-  /* 3.11 Motion */
-  --ease: cubic-bezier(0.22, 1, 0.36, 1);
-  --dur: 160ms;
-  --spring: cubic-bezier(0.34, 1.3, 0.64, 1);
-}
-
-:root[data-corners='soft'] {
-  --r-sm: 6px;
-  --r-md: 10px;
-  --r-lg: 14px;
-  --r-pill: 10px;
-}
-:root[data-corners='round'] {
-  --r-sm: 16px;
-  --r-md: 20px;
-  --r-lg: 28px;
-  --r-pill: 999px;
-}
-
-:root[data-density='comfortable'] {
-  --row-h: 32px;
-  --tab-h: 36px;
-  --ctl-h: 36px;
-  --bar-h: 26px;
-}
-
-/* 3.7 Core colour tokens: Nightshade (default palette) */
-:root,
-:root[data-palette='nightshade'] {
-  color-scheme: light;
-  --bg: #efebf2;
-  --surface: #f8f5f9;
-  --raised: #ffffff;
-  --fill: #e6e0eb;
-  --fill-strong: #dad2e1;
-  --ink: #1e1828;
-  --narration: #3d3448;
-  --muted: #5f5469;
-  --primary: #2a2238;
+  /* Light mode colors */
+  --bg: #efebf2;          /* page */
+  --surface: #f8f5f9;     /* cards, dialogs */
+  --raised: #ffffff;      /* buttons, rows, inputs */
+  --fill: #e6e0eb;        /* chips, tracks, quiet fills */
+  --fill-strong: #dad2e1; /* hover on fills */
+  --ink: #1e1828;         /* main text */
+  --narration: #3d3448;   /* long reading text */
+  --muted: #5f5469;       /* secondary text, labels, placeholders */
+  --primary: #2a2238;     /* main buttons, light-mode header band */
   --primary-hover: #3a3050;
-  --on-primary: #f8f5f9;
-  --accent: #8c3d6a;
+  --on-primary: #f8f5f9;  /* text on --primary */
+  --accent: #8c3d6a;      /* links, focus, selected state, avatar initials */
   --accent-hover: #73305a;
   --on-accent: #ffffff;
+  --spark: #6e4a0a;       /* gold: tiny highlights only */
+  --spark-tint: #f6ead6;  /* background behind a gold highlight */
   --danger: #9b2c3e;
   --ok: #2f6646;
-  --spark: #6e4a0a;
-  --spark-tint: #f6ead6;
-  --scrim: rgba(18, 12, 28, 0.5);
+  --scrim: rgba(18, 12, 28, .5);  /* behind dialogs */
+
+  /* Header: deep band in light mode */
+  --nav-bg: var(--primary);
+  --nav-ink: var(--on-primary);
+  --nav-muted: color-mix(in srgb, var(--on-primary) 74%, var(--primary));
+
+  /* Neomorphic light: white highlight top-left, ink shadow bottom-right */
+  --nm-hi: rgba(255, 255, 255, .44);
+  --nm-hi-soft: rgba(255, 255, 255, .28);
+  --nm-lo: color-mix(in srgb, var(--ink) 13%, transparent);
+  --nm-lo-soft: color-mix(in srgb, var(--ink) 8%, transparent);
+  --nm-edge-hi: rgba(255, 255, 255, .48);
+  --nm-edge-lo: color-mix(in srgb, var(--ink) 8%, transparent);
+  --nm-inset-lo: color-mix(in srgb, var(--ink) 14%, transparent);
+  --nm-inset-hi: rgba(255, 255, 255, .48);
+  --nm-press-lo: rgba(0, 0, 0, .32);
+  --nm-press-hi: rgba(255, 255, 255, .14);
+  color-scheme: light;
 }
-:root[data-theme='dark'],
-:root[data-theme='dark'][data-palette='nightshade'] {
-  color-scheme: dark;
+
+:root[data-theme="dark"] {
   --bg: #16131f;
   --surface: #1f1b29;
   --raised: #251f2f;
@@ -118,58 +86,76 @@
   --accent: #f4c3da;
   --accent-hover: color-mix(in srgb, var(--accent) 70%, var(--ink));
   --on-accent: #241e2e;
-  --danger: #fda2ae;
-  --ok: #93c9a8;
   --spark: #ebc98a;
   --spark-tint: #30271a;
-  --scrim: rgba(8, 6, 14, 0.7);
+  --danger: #fda2ae;
+  --ok: #93c9a8;
+  --scrim: rgba(8, 6, 14, .7);
+
+  /* Header: one rose-tinted step above the page in dark mode */
+  --nav-bg: color-mix(in srgb, var(--accent) 9%, var(--surface));
+  --nav-ink: var(--ink);
+  --nav-muted: var(--muted);
+
+  /* Neomorphic dark: near-invisible ink highlight, deep black shadow */
+  --nm-hi: color-mix(in srgb, var(--ink) 3.8%, transparent);
+  --nm-hi-soft: color-mix(in srgb, var(--ink) 2.4%, transparent);
+  --nm-lo: rgba(0, 0, 0, .66);
+  --nm-lo-soft: rgba(0, 0, 0, .44);
+  --nm-edge-hi: color-mix(in srgb, var(--ink) 7%, transparent);
+  --nm-edge-lo: rgba(0, 0, 0, .5);
+  --nm-inset-lo: rgba(0, 0, 0, .64);
+  --nm-inset-hi: color-mix(in srgb, var(--ink) 4.2%, transparent);
+  --nm-press-lo: rgba(0, 0, 0, .36);
+  --nm-press-hi: rgba(255, 255, 255, .16);
+  color-scheme: dark;
 }
 
-/* Derived tokens: the same formulas for every palette */
+/* Derived tokens (same formula in both modes) */
 :root {
   --line-quiet: color-mix(in srgb, var(--ink) 8%, transparent);
   --line: color-mix(in srgb, var(--ink) 14%, transparent);
   --line-strong: color-mix(in srgb, var(--ink) 32%, transparent);
   --line-hover: color-mix(in srgb, var(--ink) 45%, transparent);
-  --line-control: color-mix(in srgb, var(--ink) 50%, transparent);
-  --line-control-hover: color-mix(in srgb, var(--ink) 72%, transparent);
   --accent-soft: color-mix(in srgb, var(--accent) 13%, var(--surface));
-  --bg-desk: color-mix(in srgb, var(--bg) 93%, var(--ink));
-  --shadow-ink: var(--ink);
-  --shadow-1: 0 1px 2px color-mix(in srgb, var(--shadow-ink) 5%, transparent), 0 4px 12px color-mix(in srgb, var(--shadow-ink) 5%, transparent);
-  --shadow-2: 0 6px 14px color-mix(in srgb, var(--shadow-ink) 7%, transparent), 0 20px 44px color-mix(in srgb, var(--shadow-ink) 13%, transparent);
-  --nav-bg: var(--primary);
-  --nav-ink: var(--on-primary);
-  --nav-muted: color-mix(in srgb, var(--on-primary) 74%, var(--primary));
-  --sidebar-bg: color-mix(in srgb, var(--surface) 50%, var(--bg));
-  /* IDE surface map (3.7) */
-  --status-bg: var(--primary);
-  --status-ink: var(--on-primary);
+  --nm-border: color-mix(in srgb, var(--ink) 7%, transparent);
+  --nm-ctrl: color-mix(in srgb, var(--raised) 55%, var(--surface));
+  --nm-concave: color-mix(in srgb, var(--bg) 70%, var(--fill));
+
+  /* Elevation: raised (xs → lg), recessed, primary button */
+  --raise-xs: 2.5px 2.5px 6px var(--nm-lo-soft), -1.5px -1.5px 4px var(--nm-hi-soft), inset 1px 1px 0 var(--nm-edge-hi), inset -1px -1px 0 var(--nm-edge-lo);
+  --raise-sm: 4px 4px 10px var(--nm-lo), -2.5px -2.5px 7px var(--nm-hi), inset 1px 1px 0 var(--nm-edge-hi), inset -1px -1px 0 var(--nm-edge-lo);
+  --raise-md: 7px 7px 16px var(--nm-lo), -4px -4px 12px var(--nm-hi), inset 1px 1px 0 var(--nm-edge-hi), inset -1px -1px 0 var(--nm-edge-lo);
+  --raise-lg: 11px 11px 26px var(--nm-lo), -6px -6px 16px var(--nm-hi), inset 1px 1px 0 var(--nm-edge-hi), inset -1px -1px 0 var(--nm-edge-lo);
+  --recess: inset 3px 3px 7px var(--nm-inset-lo), inset -2px -2px 5px var(--nm-inset-hi);
+  --recess-sm: inset 2px 2px 5px var(--nm-inset-lo), inset -1.5px -1.5px 4px var(--nm-inset-hi);
+  --primary-shadow: 4px 4px 11px var(--nm-lo), -2px -2px 6px var(--nm-hi-soft);
+  --primary-shadow-hover: 6px 6px 15px var(--nm-lo), -3px -3px 8px var(--nm-hi);
+  --primary-press: inset 2.5px 2.5px 6px var(--nm-press-lo), inset -1px -1px 3px var(--nm-press-hi);
+}
+:root[data-theme="dark"] { --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface)); --nm-concave: color-mix(in srgb, var(--bg) 90%, #000); }
+
+/*
+ * IDE tokens, derived from the ones above (not part of the copied set).
+ * Row and bar heights for the dense workbench, and the editor surface map.
+ */
+:root {
+  --lh-code: 1.55;
+  --row-h: 24px;
+  --tab-h: 32px;
+  --ctl-h: 32px;
+  --bar-h: 24px;
+  --line-control: color-mix(in srgb, var(--ink) 50%, transparent);
+  --sidebar-bg: var(--surface);
+  --status-bg: var(--nav-bg);
+  --status-ink: var(--nav-ink);
   --selection: color-mix(in srgb, var(--accent) 28%, transparent);
   --current-line: color-mix(in srgb, var(--ink) 4%, transparent);
   --diff-added: color-mix(in srgb, var(--ok) 14%, var(--surface));
   --diff-removed: color-mix(in srgb, var(--danger) 14%, var(--surface));
 }
-:root[data-theme='dark'] {
-  --accent-soft: color-mix(in srgb, var(--accent) 18%, var(--surface));
-  --bg-desk: color-mix(in srgb, var(--bg) 82%, #000);
-  --shadow-ink: #000;
-  --nav-bg: color-mix(in srgb, var(--accent) 9%, var(--surface));
-  --nav-ink: var(--ink);
-  --nav-muted: var(--muted);
-  --status-bg: var(--nav-bg);
-  --status-ink: var(--nav-ink);
-}
-:root[data-surface='flat'] {
-  --shadow-1: none;
-  --shadow-2: none;
-}
 
-/*
- * Tailwind colour names. New code uses the doc's names (bg, surface, raised,
- * ink, …). The older names below them map onto the same tokens until every
- * component has been moved over.
- */
+/* Tailwind names (section 7). Older names map onto the same tokens. */
 @theme inline {
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -194,10 +180,13 @@
   --color-line-quiet: var(--line-quiet);
   --color-line-strong: var(--line-strong);
   --color-line-control: var(--line-control);
-  --color-bg-desk: var(--bg-desk);
+  --color-nm-border: var(--nm-border);
+  --color-nm-ctrl: var(--nm-ctrl);
+  --color-nm-concave: var(--nm-concave);
   --color-sidebar: var(--sidebar-bg);
   --color-nav: var(--nav-bg);
   --color-nav-ink: var(--nav-ink);
+  --color-nav-muted: var(--nav-muted);
   --color-status: var(--status-bg);
   --color-status-ink: var(--status-ink);
   --color-selection: var(--selection);
@@ -212,90 +201,189 @@
   --color-warning: var(--spark);
   --color-success: var(--ok);
   --color-status-fg: var(--status-ink);
+  --color-bg-desk: var(--bg);
 
   --font-ui: var(--font);
   --font-display: var(--font-display);
+  --font-read: var(--font-read);
   --font-mono: var(--mono);
   --radius-sm: var(--r-sm);
   --radius-md: var(--r-md);
   --radius-lg: var(--r-lg);
-  --shadow-1: var(--shadow-1);
-  --shadow-2: var(--shadow-2);
+  --radius-pill: var(--r-pill);
+  --shadow-1: var(--raise-sm);
+  --shadow-2: var(--raise-lg);
 }
 
-html,
-body,
-#root {
-  height: 100%;
-  margin: 0;
-  overflow: hidden;
+/* Elevation utilities: raised out of the page, or pressed into it */
+@utility raise-xs { box-shadow: var(--raise-xs); }
+@utility raise-sm { box-shadow: var(--raise-sm); }
+@utility raise-md { box-shadow: var(--raise-md); }
+@utility raise-lg { box-shadow: var(--raise-lg); }
+@utility recess { box-shadow: var(--recess); }
+@utility recess-sm { box-shadow: var(--recess-sm); }
+
+/* 5. Base. In the base layer, so a component's own classes can adjust it. */
+@layer base {
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  html, body, #root { height: 100%; overflow: hidden; }
+  body {
+    background-color: var(--bg);
+    /* Signature texture: very faint horizontal ruling on the page canvas only */
+    background-image: repeating-linear-gradient(to bottom, color-mix(in srgb, var(--ink) 1.5%, transparent) 0 1px, transparent 1px 4px);
+    color: var(--ink); font-family: var(--font); font-size: var(--t-base); line-height: var(--lh-ui);
+    -webkit-font-smoothing: antialiased; min-height: 100svh;
+  }
+  h1, h2, h3 { font-family: var(--font-display); font-weight: 400; line-height: var(--lh-tight); letter-spacing: -.005em; font-synthesis: none; }
+  h1 { font-size: clamp(2.45rem, 4.1vw, 3.35rem); line-height: 1.06; letter-spacing: -.02em; }
+  h2 { font-size: var(--t-xl); }
+  h3 { font-size: var(--t-md); }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  a:hover { color: var(--accent-hover); }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 28%, transparent); color: var(--ink); }
+  * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
+
+  /*
+   * Inputs: pressed into the surface. The editor's and terminal's hidden
+   * text areas are left alone, and so are inline inputs marked data-inline
+   * (renaming a file inside a tree row).
+   */
+  :is(input:not([type=checkbox]):not([type=radio]):not([type=range]), select, textarea):not(:is(.monaco-editor, .xterm) *):not([data-inline]) {
+    width: 100%; height: 40px; padding: 0 18px; font: inherit; font-size: var(--t-base); color: var(--ink);
+    background: color-mix(in srgb, var(--bg) 72%, var(--surface));
+    border: 1px solid var(--nm-border); border-radius: var(--r-md); box-shadow: var(--recess);
+  }
+  textarea:not(:is(.monaco-editor, .xterm) *):not([data-inline]) { height: auto; min-height: 88px; padding: var(--s3) 18px; line-height: var(--lh-read); }
+  :is(input, select, textarea):focus-visible:not(:is(.monaco-editor, .xterm) *) { outline: 2px solid var(--accent); outline-offset: 1px; border-color: var(--accent); }
+  ::placeholder { color: var(--muted); opacity: 1; }
+  input[type=checkbox], input[type=radio] { accent-color: var(--accent); width: 18px; height: 18px; }
+  /* Range slider: recessed track, raised accent thumb */
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 32px; background: none; }
+  input[type=range]::-webkit-slider-runnable-track { height: 8px; border-radius: 999px; background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  input[type=range]::-moz-range-track { height: 8px; border-radius: 999px; background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -6px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: var(--raise-xs); }
+  input[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--surface); box-shadow: var(--raise-xs); }
+  input[aria-invalid="true"] { border-color: var(--danger); }
+  label { font-size: var(--t-ui); font-weight: 600; }
+
+  /* Keyboard keys */
+  kbd { font: 400 var(--t-sm)/1 var(--mono); padding: 3px 8px; border-radius: var(--r-pill); background: var(--fill); border: 1px solid var(--line); box-shadow: var(--raise-xs); }
+
+  dialog { margin: auto; border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface); color: var(--ink);
+    width: min(520px, calc(100vw - 32px)); padding: var(--s5); box-shadow: var(--raise-lg); }
+  dialog::backdrop { background: var(--scrim); }
+  dialog h2 { font-size: var(--t-xl); margin-bottom: var(--s2); }
 }
 
-body {
-  background: var(--bg);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--t-sm);
-  line-height: var(--lh-ui);
-  -webkit-font-smoothing: antialiased;
-}
+/* 5. Components */
+@layer components {
+  .lead { font-family: var(--font-read); font-style: italic; font-size: var(--t-md); line-height: 1.55; color: var(--narration); }
+  .section-label {
+    display: flex; align-items: center; gap: var(--s3);
+    font: 600 var(--t-xs)/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .section-label::after { content: ""; flex: 1; height: 1px; background: var(--line); }
 
-* {
-  scrollbar-width: thin;
-  scrollbar-color: var(--line-strong) transparent;
-}
+  /* Card */
+  .card h2 { font-size: 1.375rem; letter-spacing: -.01em; margin-bottom: var(--s4); }
+  .card { background: var(--surface); border: 1px solid var(--nm-border); border-radius: var(--r-lg); padding: var(--s5); box-shadow: var(--raise-md); }
+  @media (max-width: 600px) { .card { padding: var(--s4); } }
 
-::selection {
-  background: var(--selection);
-}
+  /* Buttons: default, primary, ghost, quiet, danger, small */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--s2);
+    height: 40px; padding: 0 20px; border-radius: var(--r-pill);
+    border: 1px solid var(--nm-border); background: var(--nm-ctrl); color: var(--ink);
+    font: 500 var(--t-ui)/1 var(--font); cursor: pointer; white-space: nowrap; text-decoration: none;
+    box-shadow: var(--raise-sm);
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
+  }
+  .btn:hover { border-color: var(--line-hover); box-shadow: var(--raise-md); }
+  .btn:active { background: var(--nm-concave); box-shadow: var(--recess-sm); transform: translateY(.5px); }
+  .btn-primary { background: var(--primary); color: var(--on-primary); border-color: transparent; font-weight: 600; letter-spacing: .015em; box-shadow: var(--primary-shadow); }
+  .btn-primary:hover { background: var(--primary-hover); border-color: transparent; box-shadow: var(--primary-shadow-hover); }
+  .btn-primary:active { background: var(--primary); box-shadow: var(--primary-press); }
+  .btn-ghost { background: var(--fill); box-shadow: var(--raise-xs); }
+  .btn-accent-text { color: var(--accent); }
+  .btn-quiet { background: transparent; border-color: transparent; color: var(--muted); box-shadow: none; }
+  .btn-quiet:hover { color: var(--ink); background: var(--nm-ctrl); box-shadow: var(--raise-xs); }
+  .btn-danger { color: var(--danger); }
+  .btn-sm { height: 32px; padding: 0 var(--s4); font-size: var(--t-sm); }
+  .btn:disabled { cursor: not-allowed; color: var(--muted); background: var(--fill); box-shadow: none; transform: none; }
+  .check { display: flex; align-items: center; gap: var(--s3); min-height: 40px; font-weight: 400; cursor: pointer; }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 1px;
-}
+  .hint { font-size: var(--t-sm); color: var(--muted); }
+  .field { display: grid; gap: var(--s2); }
+  .field + .field { margin-top: var(--s4); }
+  .error-text { font-size: var(--t-sm); color: var(--danger); }
 
-[hidden] {
-  display: none !important;
-}
+  /* Chips (filters, tags; toggle with aria-pressed) */
+  .chip { display: inline-flex; align-items: center; height: 32px; padding: 0 14px; border-radius: var(--r-pill);
+    font: 500 var(--t-sm)/1 var(--font); color: var(--muted); background: var(--fill); border: 1px solid var(--line); cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
 
-/* 3.11: reduced motion stops everything */
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
+  /* Segmented control: role="radiogroup" of role="radio" buttons */
+  .segmented { display: inline-flex; gap: var(--s1); padding: var(--s1); border-radius: var(--r-pill); background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  .segmented button { height: 32px; padding: 0 18px; border: 0; border-radius: var(--r-pill); background: none; color: var(--muted); font: 500 var(--t-ui)/1 var(--font); cursor: pointer; }
+  .segmented button[aria-checked="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--raise-xs); }
+
+  .dialog-actions { display: flex; justify-content: flex-end; gap: var(--s3); margin-top: var(--s5); }
+
+  /* List rows inside a card */
+  .list { list-style: none; }
+  .list li { display: flex; align-items: center; gap: var(--s3); min-height: 48px; padding: var(--s3) 0; }
+  .list li + li { border-top: 1px solid var(--line-quiet); }
+  .list .meta { font-size: var(--t-sm); color: var(--muted); }
+
+  /* Toasts: bottom-right stack */
+  .toasts { position: fixed; right: var(--s5); bottom: var(--s5); z-index: 60; display: grid; gap: var(--s2); width: min(360px, calc(100vw - 32px)); }
+  @media (max-width: 600px) { .toasts { left: var(--s4); right: var(--s4); bottom: var(--s4); width: auto; } }
+  .toast { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3) var(--s2) 20px;
+    background: var(--raised); color: var(--ink); border: 1px solid var(--line-strong); border-radius: var(--r-md); box-shadow: var(--raise-md); font-size: var(--t-ui);
+    animation: toast-in var(--dur) var(--ease) both; }
+  .toast.error { background: var(--danger); color: var(--on-primary); border-color: var(--danger); }
+  .toast .ok-icon { color: var(--ok); }
+  .toast .close { margin-left: auto; flex: none; width: 32px; height: 32px; display: grid; place-items: center; border: 0; border-radius: 50%; background: none; color: inherit; opacity: .75; cursor: pointer; }
+  .toast .close:hover { opacity: 1; background: var(--fill); }
+
+  /* Avatar */
+  .avatar { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--fill);
+    color: var(--accent); font-family: var(--font-display); box-shadow: 0 0 0 1px var(--line-strong), var(--raise-xs); }
+
+  /* Gold highlight (use sparingly) */
+  .spark { color: var(--spark); }
+  .spark-pill { background: var(--spark-tint); color: var(--spark); border-radius: var(--r-pill); padding: 2px 12px; font-size: var(--t-sm); }
+
+  /* Progress bar */
+  .progress { height: 8px; border-radius: 999px; background: var(--nm-concave); box-shadow: var(--recess-sm); overflow: hidden; }
+  .progress > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+
+  /* Stat tile */
+  .stat { padding: var(--s3) var(--s4); border-radius: var(--r-md); background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  .stat .k { font: 600 var(--t-xs)/1 var(--font); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .stat .v { margin-top: var(--s1); font: 400 var(--t-lg)/1.2 var(--mono); font-variant-numeric: tabular-nums; }
+
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  @media (pointer: coarse) {
+    .btn, .btn-sm, .chip, .segmented button, .check { min-height: 44px; }
+    .toast .close { width: 44px; height: 44px; }
   }
 }
 
-/* Range slider themed from tokens */
-.mc-slider {
-  appearance: none;
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: linear-gradient(to right, var(--accent) var(--pct), var(--line-strong) var(--pct));
-  cursor: pointer;
-}
-.mc-slider::-webkit-slider-thumb {
-  appearance: none;
-  width: 14px;
-  height: 14px;
-  border-radius: 999px;
-  background: var(--raised);
-  border: 2px solid var(--accent);
-}
-.mc-slider::-moz-range-thumb {
-  width: 12px;
-  height: 12px;
-  border-radius: 999px;
-  background: var(--raised);
-  border: 2px solid var(--accent);
-}
+@keyframes toast-in { from { opacity: 0; transform: translateY(4px); } }
 
-/* Floating editor widgets get --r-lg, like every floating thing (3.5) */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* Older slider class, now drawn like the system's range slider */
+.mc-slider { height: 32px; }
+
+/* Floating editor widgets get card-like corners */
 .monaco-editor .suggest-widget,
 .monaco-editor .monaco-hover {
-  border-radius: var(--r-lg);
+  border-radius: var(--r-sm);
   overflow: hidden;
 }
 

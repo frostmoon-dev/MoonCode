@@ -27,10 +27,10 @@ export function FileIcon({ path, className = 'h-4 w-4' }: { path: string; classN
   if (name === 'package.json' || name.startsWith('tsconfig')) return <Braces className={className} style={{ color: '#f59e0b' }} />;
   const hit = BY_EXT[extname(path)];
   const Icon = hit?.Icon ?? File;
-  return <Icon className={className} style={{ color: hit?.color ?? 'var(--mc-muted)' }} />;
+  return <Icon className={className} style={{ color: hit?.color ?? 'var(--muted)' }} />;
 }
 
 export function FolderIcon({ open, className = 'h-4 w-4' }: { open: boolean; className?: string }) {
   const Icon = open ? FolderOpen : Folder;
-  return <Icon className={className} style={{ color: 'var(--mc-accent)' }} />;
+  return <Icon className={className} style={{ color: 'var(--accent)' }} />;
 }

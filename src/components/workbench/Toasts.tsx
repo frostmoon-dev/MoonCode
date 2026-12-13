@@ -3,10 +3,10 @@ import { AlertTriangle, CheckCircle2, Info, X, XCircle } from 'lucide-react';
 import { useStore } from '../../store';
 
 const ICONS = {
-  info: { Icon: Info, color: 'var(--mc-accent)' },
-  success: { Icon: CheckCircle2, color: 'var(--mc-success)' },
-  warning: { Icon: AlertTriangle, color: 'var(--mc-warning)' },
-  error: { Icon: XCircle, color: 'var(--mc-danger)' },
+  info: { Icon: Info, color: 'var(--accent)' },
+  success: { Icon: CheckCircle2, color: 'var(--ok)' },
+  warning: { Icon: AlertTriangle, color: 'var(--spark)' },
+  error: { Icon: XCircle, color: 'var(--danger)' },
 };
 
 export function Toasts() {

@@ -701,7 +701,419 @@ problem, say so and explain how to check.
 
 ---
 
-## 11. Way of working [Proven]
+## 11. Audit prompts (paste into a new chat)
+
+These prompts are built from the audits and checks used on MoonPaper. Each one is a complete prompt: copy the whole block into a chat that can see the IDE's code.
+
+**How to use them**
+1. Paste **11.1 (working rules)** once at the start of the session.
+2. Then paste **one** audit per turn. An audit only reports; nothing is changed until you pick a phase.
+3. Fix phase by phase, then run the same audit again to confirm the problems are gone.
+4. Suggested order before a launch: 11.9 bug hunt → 11.10 security → 11.2 full design → 11.3 slop → 11.4 spacing → 11.5 colour → 11.6 new users → 11.7 phone → 11.8 sign-in → 11.11 cleanup (last, so it also tidies up after the other fixes).
+5. 11.2 covers everything at once. 11.3–11.5 go deeper on one part each: use them when 11.2 finds a lot in that area, or for a quick check after a change.
+
+### 11.1 Working rules (paste first)
+
+```
+How I want you to work in this session:
+
+1. Test like a real person, from scratch. Open the app cold and click through every
+   main screen. Don't replay a path you already know and call it tested.
+2. When comparing two versions, compare them blind: the judge doesn't know which is which.
+3. For every claim, say whether it is PROVEN (you checked it) or GUESSED, and how sure
+   you are. "No data" is better than a guess. Say exactly what you did not check.
+4. Count things. Say how many times something happened and where. Seen once is an
+   observation, not a rule. No "always" or "never" unless it is really true.
+5. No AI slop in anything people will see or use: UI, copy, code, docs. Before calling
+   anything done, ask "is this AI slop?" and redo it if it is.
+6. Try every fix before saying it works. Compare before and after with a test or a
+   screenshot. Don't lose quality anywhere.
+7. Perfect one small slice first (one screen, one flow). Fix the cause, not the output,
+   with the smallest general change. No special cases for one example.
+8. Ask all your questions up front, in one batch, then keep working on everything that
+   doesn't depend on the answers. Check with me before anything risky or external:
+   sending things to people, deleting things, spending money.
+9. Talk to me in plain English. The first sentence sums up the whole thing. Then numbered
+   points, one idea each. If you use a technical word, explain it first and put the
+   word in brackets. Use real numbers and quotes from the project. No filler.
+10. When you give me a list to react to, number every item so I can answer "1. yes 2. drop".
+```
+
+### 11.2 Full design audit (the big one)
+
+```
+Act as three specialists auditing this browser IDE together:
+1. A demanding Creative Director: anti-slop, visual quality, typography, a cohesive feel.
+2. A veteran VS Code theme author and colour-system designer: colour harmony, neutral
+   ramps, colour roles, syntax colours and contrast maths.
+3. A strict Swiss-grid art director: 4px/8px spacing, margins, alignment, symmetry,
+   concentric corners and equal stroke widths.
+
+Inspect the frontend source (HTML entry, all stylesheets, theme and font code, every
+view and panel: menu bar, activity bar, sidebar/file tree, tabs, editor, terminal and
+panels, status bar, command palette, dialogs, settings, welcome page).
+DO NOT modify any files in this turn. This is an evidence-backed audit only.
+
+Do not open with compliments or buzzwords ("clean", "modern", "sleek"). Treat
+"close enough" as broken.
+
+Where it helps, run a temporary Node script (delete it afterwards) to check maths
+instead of guessing: undefined CSS variables, off-grid pixel values, duplicate or
+fighting selectors, and WCAG 2.1 / APCA contrast ratios.
+
+Audit across these six areas:
+
+1. ANTI-SLOP AND CRAFT
+- AI/SaaS tells: thick coloured left-border stripes, card grids everywhere, emoji as
+  icons, badge and pill clutter, glossy gradients, glows, buzzword or em-dash-heavy copy.
+- Stacked decoration: textures, watermarks and overlays fighting in the same frame.
+- Box cages: 3-4 nested bordered containers where space or a tone change should separate.
+- List what should be REMOVED rather than added.
+
+2. SURFACES AND TYPOGRAPHY
+- One lighting model: borders, shadows and elevation agree everywhere. Flag elevation
+  inversions (a side panel casting a heavier shadow than a dialog).
+- Fonts: check every font-weight and font-style used against the weights actually
+  loaded. Flag fake bold or fake italic.
+- Scale: headings, panel titles, tree rows, tab labels, code and status text have clear,
+  consistent steps.
+- The editor and terminal use a real coding font, with tabular figures in line numbers.
+
+3. COLOUR HARMONY AND THEMES (all themes, light and dark)
+- Token leakage: a base colour that a theme forgot to override and that leaks into it.
+- Neutral ramp: desk, page, sidebar, surface, raised, fill, ink and muted share one
+  undertone with smooth, stepped lightness. Flag pure #000/#fff and muddy midtones.
+- 60/30/10 and roles: primary (solid actions) and accent (links, focus, selection,
+  active tab) do not blur into one loud colour. The menu bar and status bar sit in
+  harmony with the editor.
+- Contrast targets, in every theme:
+  - ink on page and surface ≥ 10:1 (≥ 8:1 for soft paper themes)
+  - reading text ≥ 7:1
+  - muted text on page, surface, raised and fill ≥ 4.8:1
+  - accent, danger and ok on surface and raised ≥ 4.5:1
+  - every syntax colour on the editor background ≥ 4.5:1
+  - on-primary/primary, on-accent/accent, menu-bar text/menu bar,
+    active-tab text/active tab ≥ 4.5:1
+  - control outlines ≥ 3:1 against the page
+  - Flag danger or ok colours that clash in temperature or saturation with their theme.
+- Selection, find matches, current line and diff colours are readable in every theme.
+
+4. SPACING AND PROXIMITY
+- Flag off-grid padding, margin, gap and height values (3, 5, 7, 10, 11, 13, 14px…).
+- Grouping: padding inside a group is smaller than the gap between groups. A heading
+  sits closer to its own content than to the section before it.
+- Sticky and edge tension: sticky headers, tab strips and toolbars with 1-4px
+  scroll-through cracks, cramped mobile insets, things nearly touching an edge.
+
+5. SYMMETRY, ALIGNMENT AND GEOMETRY
+- Plumb lines: the file tree, tabs, breadcrumbs, editor gutter, panels and status bar
+  line up, including when panels open, close or resize.
+- Optical balance: icon-to-text baselines, uneven button groups, toolbar clusters,
+  checked at 1440px and 390px.
+- Concentric corners: for every nested rounded box, outer radius ≈ inner radius +
+  padding, in every corner setting.
+- Stroke parity: no 1px next to 1.5px or 2px, no doubled borders, one divider style.
+- Control heights: one scale per density (compact 24/28/32, comfortable 32/36/40) and
+  44×44px targets on touch screens without breaking the layout.
+
+6. CASCADE HYGIENE AND SCANNABILITY
+- Dead or fighting CSS: undefined variables, duplicate rules in different places,
+  specificity wars, !important outside reduced-motion and [hidden].
+- Scannability: useful controls that look too faint to be clickable, collapsed sections
+  with no clear way to open them, overflow risks at 390px.
+
+OUTPUT, with no intro or outro:
+1. The gut read: 2-3 blunt sentences.
+2. Automated check summary: exact counts and tables from your script (contrast fails,
+   undefined variables, off-grid values, duplicate selectors).
+3. Glaring offences.
+4. Colour, surface and typography shifts.
+5. Micro-irritations (1-4px drifts, corner maths, stroke parity, sticky cracks).
+
+For every finding in 3-5 use exactly:
+- Where: file:line and the selector or component
+- Category: Anti-slop | Visuals | Colour | Spacing | Symmetry | Cascade/UX
+- Problem: the exact diagnosis, quoting the real CSS values or contrast ratios
+- Fix: the exact replacement values or rule change
+- Proven or guessed
+
+6. Phased plan: group every fix into 3-4 small phases (for example 1: broken tokens and
+   cascade, 2: colour and anti-slop, 3: spacing, symmetry and corners,
+   4: responsive and browser QA).
+
+Stop and ask which phase to do first. When editing, change existing rules in place.
+Never append an override section to the bottom of the stylesheet.
+```
+
+### 11.3 AI slop audit (look, words and code)
+
+```
+Audit this browser IDE for AI slop: the generic look, wording and code that AI tools
+produce when nobody gives them taste. Research what AI slop looks like in 2026 for
+developer tools first, and cite what you found.
+
+Do not change anything yet. Check the running app (screenshots at 1440px and 390px,
+light and dark) and the source.
+
+Count how many of these signs the app has, and where:
+Visual:
+1. Purple/blue gradients, glows, neon, glassmorphism, blurred colour blobs
+2. Emoji or sparkle symbols used as icons or bullets
+3. Decorative icons on every heading
+4. Everything wrapped in a rounded card with a shadow
+5. Containers with borders inside containers with borders
+6. Pills and tags used for things that are not tags
+7. Very round "squircle" corners on everything
+8. Thick coloured left-border stripes on notices or cards
+9. The default "three features in a row, icon + title + one line" layout
+10. Fake charts, stats or activity that show nothing real
+11. Fade/slide-in-on-scroll animations with no purpose
+12. Colours or radii from outside the design tokens
+
+Words:
+13. Hype words: unlock, unleash, supercharge, seamless, effortless, powerful,
+    revolutionize, next-level, elevate, game-changer, dive in
+14. Vague benefits ("Boost your productivity") instead of what it actually does
+15. Em-dashes used as a habit, "It's not just X, it's Y", groups of three adjectives
+16. Exclamation marks, "Oops! Something went wrong", generic empty states
+17. Placeholder content: Lorem ipsum, John Doe, Acme, fake testimonials or user counts
+18. Title Case headings and marketing headings ("Your creative hub")
+
+Code:
+19. Functions, options or CSS properties that don't exist (check each against real docs)
+20. Dead code, duplicate code, CSS rules that only undo earlier ones
+21. Comments that repeat the code; abstractions with one use
+22. Defensive noise (?. and || [] on values that can't be missing) and swallowed errors
+23. New dependencies a few lines could replace
+
+Output:
+1. A table: sign number, YES / A LITTLE / NO, where (file:line or screen), proven or guessed.
+2. The total: X of 23 clearly, Y a little.
+3. For each YES: the fix, as exact code, CSS or replacement wording.
+4. What should be removed outright rather than restyled.
+Then stop and ask before fixing.
+```
+
+### 11.4 Spacing, margins and alignment audit
+
+```
+Audit spacing, margins and alignment in this browser IDE. Do not change anything yet.
+
+Measure, don't eyeball: use the browser (Playwright) to read real box sizes at 360, 390,
+768, 1024, 1440 and 1920px, and with the browser text size at 200%.
+
+Check:
+1. Every margin, padding and gap is a spacing token (4px steps). List every raw px value
+   with file:line.
+2. Grouping: space inside a group < space between groups. Labels sit closer to their
+   own field than to the one above.
+3. Siblings are spaced by the parent (gap or > * + *), not by their own margins. Flag
+   doubled margins (a bottom margin followed by a top margin).
+4. Equal things get equal space: tree rows, tabs, list rows, cards, menu items.
+5. Hover and selected states keep the same padding as the resting state, so text does
+   not sit too close to the left edge on hover.
+6. Left edges line up across the file tree, tabs, breadcrumbs, editor and panels.
+7. Icons and text are centred with each other; icons in buttons look optically centred.
+8. Nothing touches or nearly touches a screen or panel edge, especially on phones.
+9. Nothing is cut off or causes sideways scrolling at any width. Long file paths break
+   or truncate with the full path in a tooltip.
+10. Nested corners are concentric (outer = inner + padding).
+
+Output: a numbered list of findings, each with where (file:line, selector, screen and
+width), the measured values, the fix, and proven or guessed. Add before/after
+screenshots for the top 5. Then stop and ask before fixing.
+```
+
+### 11.5 Colour and theme audit
+
+```
+Audit colour harmony and readability in this browser IDE, in every built-in theme, in
+both light and dark. Do not change anything yet. Research how good VS Code themes
+build their colour ramps first.
+
+Check:
+1. The menu bar, activity bar, sidebar, tab strip, editor, panels and status bar each
+   have a distinct but related tone. On a phone, the screen must not be one flat colour:
+   use the theme's second and third colours (60/30/10).
+2. One undertone across the neutral ramp, with even lightness steps.
+3. Contrast, computed (WCAG 2.1 ratio and APCA Lc), for all text roles, all syntax
+   colours on the editor background, selection, find matches, diff lines, error and
+   warning squiggles, and control outlines (≥ 3:1).
+4. Any texture or pattern behind text: it must not reduce readability, especially in
+   light mode.
+5. Colours leaking from one theme into another (a token a theme forgot to override).
+6. Danger and ok colours that clash with their theme.
+
+Output: a contrast table (theme × mode × pair: ratio, APCA, pass/fail), then findings
+with where, problem, exact new hex values, and proven or guessed. Then stop and ask.
+```
+
+### 11.6 New-user and first-run audit
+
+```
+Audit the first-run experience of this browser IDE as three different new people, each
+starting cold in a fresh browser profile with no account and no saved data:
+A. Someone who just wants to try code in the browser for 2 minutes.
+B. A beginner who has never used an IDE.
+C. An experienced developer importing an existing project from a zip or GitHub.
+
+For each person, click through from the first page load and record every step:
+what they see, what they would try, where they get stuck or confused, and how long
+until they run their first piece of code.
+
+Check:
+1. Within 5 seconds, it is clear what the app is and what to do first.
+2. There is a clear sign-in or sign-up prompt, but the app is usable without an account.
+3. Signed-out users do not see account-only things (a profile, sync status, settings
+   that need an account).
+4. Nothing needs setup they can't do yet (an API key, a model list, a git token)
+   before they can do the basic task. Manual options are shown first.
+5. Empty states explain the next step and offer one button.
+6. Help exists exactly where people get stuck (for example, a short guide for getting
+   an API key, with a dropdown per provider).
+7. Not every user is a power user: the default screen is not crowded with features
+   only experts need.
+
+Output: for each person, a numbered step-by-step log, the time to first run, and every
+friction point marked proven (you hit it) or guessed. Then a ranked list of fixes.
+Stop and ask before changing anything.
+```
+
+### 11.7 Phone and tablet audit
+
+```
+Audit this browser IDE on a phone and a tablet. Use Playwright device emulation for
+iPhone 15, a small Android phone (360px) and iPad, in portrait and landscape, in light
+and dark.
+
+Check every main screen for:
+1. Anything cut off, overlapping or causing sideways scroll.
+2. Touch targets smaller than 44×44px.
+3. Hover-only features that touch users can't reach.
+4. The on-screen keyboard covering the field or editor line being typed in.
+5. Panels and the file tree: can they be opened and closed comfortably with a thumb?
+6. Text that is too small to read without zooming.
+7. Safe areas (the notch and home indicator) respected.
+
+Output: a numbered list with device, screen, a screenshot, the problem and the fix,
+each marked proven or guessed. Then stop and ask.
+```
+
+### 11.8 Sign-in and account audit
+
+```
+Audit sign-in, sign-up, password reset and sign-out in this browser IDE against
+current best practice (research NIST SP 800-63B and the OWASP Authentication Cheat
+Sheet, and cite them). Do not change anything yet.
+
+Check:
+1. Every OAuth redirect stays on the app's own domain. No third-party address is
+   visible to the user where it doesn't need to be.
+2. Email + password works as an alternative to OAuth.
+3. Forms: correct autocomplete attributes, a show-password button, paste allowed,
+   no arbitrary character rules, 8-128 characters.
+4. Errors are clear and don't reveal whether an email exists.
+5. Forgot password and resend confirmation both exist and work end to end.
+6. Emails come from the app's own domain, look like the app, and their links point to
+   the live domain (not a preview URL).
+7. The session is in an HttpOnly, Secure cookie, and sign-out really ends it.
+8. Rate limits on sign-in, sign-up and reset.
+9. Redirect targets after sign-in can't send users to another site.
+
+Output: a pass/fail table with evidence for each item, proven or guessed, then fixes.
+Stop and ask before changing anything.
+```
+
+### 11.9 Bug hunt (end to end)
+
+```
+Hunt for bugs in this browser IDE by using it like a real person, end to end, from a
+fresh browser profile. If you can, run separate fresh agents with no context, each
+taking a different path, and compare what they find.
+
+Do these tasks and record everything that breaks:
+1. Create a project, add files and folders, rename, move and delete them.
+2. Edit a file, reload in the middle, and check unsaved work survives.
+3. Close a tab with unsaved changes.
+4. Run code; run it again; stop a run that never ends.
+5. Import a zip and a GitHub repo; export a zip.
+6. Use search, find-and-replace, the command palette and every keyboard shortcut.
+7. Open the app in two tabs and edit the same file in both.
+8. Go offline in the middle of a task, then come back online.
+9. Use emoji, right-to-left text, a 5 MB file and a 10,000-line file.
+10. Press buttons twice quickly; go back and forward in the browser; open a deep link cold.
+11. Try private mode.
+12. Watch the console and network tabs the whole time: errors, warnings, CSP violations,
+    duplicate requests, polling while the tab is hidden.
+
+Output: a numbered bug list. For each bug: steps to reproduce, expected vs actual, how
+often it happened (for example 3 of 3 tries), severity (data loss / broken / annoying),
+and the likely cause with file:line if found. Proven or guessed for each.
+Then stop and ask which to fix first.
+```
+
+### 11.10 Security audit (before launch)
+
+```
+Audit the security of this browser IDE before a public launch. Do not change anything
+yet. Mark every finding proven (you demonstrated it) or guessed.
+
+Check:
+1. User code never runs on the app's origin. The run/preview frame is on a separate
+   registrable domain, sandboxed without allow-same-origin and allow-top-navigation.
+   Prove it: from inside the preview, try to read parent.document, the app's cookies,
+   localStorage, IndexedDB and OPFS, and to navigate the top window.
+2. postMessage: always sends a specific target origin (never "*"), checks e.origin and
+   e.source, and validates message shape. Send malformed and wrong-origin messages and
+   show they are ignored.
+3. Headers on both origins: CSP (no unsafe-eval on the app), HSTS, nosniff,
+   frame-ancestors, COOP/COEP, CORP, Permissions-Policy. List each one actually served.
+4. Secrets: API keys and git tokens are never readable from user code, never logged,
+   never in URLs, and synced only if the user opts in (encrypted server-side).
+5. Server routes: CSRF check, rate limit, body size limit, JSON-only, prototype-pollution
+   guard and input validation on every mutating route.
+6. The proxy/relay: blocks private and local addresses after a real DNS lookup, does not
+   follow redirects, allow-lists headers and hosts, and has timeouts and size caps.
+7. Imports: zip slip (../, absolute paths), zip bombs, oversized files, SVG/HTML never
+   rendered in the app's own page.
+8. Nothing runs automatically when a project is opened (install scripts, tasks): a
+   "Trust this project?" prompt comes first.
+9. Rendering: no innerHTML with outside data; Markdown and terminal output are escaped.
+10. Auth: see the sign-in audit; database rules (row-level security) on every table.
+11. Dependencies: list them, flag any unnecessary or unmaintained ones, and run
+    npm audit.
+
+Output: a table of each check: pass / fail / not checked, evidence, severity, the fix.
+List exactly what you could not check. Then stop and ask before changing anything.
+```
+
+### 11.11 CSS and code cleanup audit
+
+```
+Audit the code quality of this browser IDE's frontend for slop and rot. Do not change
+anything yet.
+
+Run a script to count:
+1. CSS rules that match nothing in any view (dead rules).
+2. Duplicate selectors and rules defined in more than one place.
+3. Later rules that only undo an earlier rule (patches on patches).
+4. Undefined or unused CSS variables.
+5. Raw colours, radii and spacing values outside the tokens.
+6. !important uses.
+7. Unused JS exports, functions and files.
+8. Duplicate logic that an existing helper already does.
+9. Empty or log-only catch blocks.
+10. Comments that only repeat the code.
+
+Output: the counts (before), a list of each item with file:line, and a plan to fold
+fixes into the existing rules (never a new override section), with the expected counts
+after. Run the tests and a visual check before and after, and show nothing changed
+visually. Then stop and ask before editing.
+```
+
+---
+
+## 12. Way of working [Proven]
 
 - One change per branch, opened as a draft pull request, with tests passing before merge. Merge with squash.
 - Version the shell: the service worker cache name and `style.css?v=N`.
@@ -710,7 +1122,7 @@ problem, say so and explain how to check.
 
 ---
 
-## 12. Starter checklist for the IDE
+## 13. Starter checklist for the IDE
 
 1. [ ] Copy the tokens (3.3–3.7), the theme script (3.8), `contrast.js` and `motion.js`.
 2. [ ] Set `data-density="compact"` and `data-corners` base as defaults; switch `--mono` to a coding font.
@@ -720,3 +1132,4 @@ problem, say so and explain how to check.
 6. [ ] Build the shell layout from 3.7's surface map: menu bar, activity bar, sidebar, tabs, editor, panel, status bar.
 7. [ ] Write the isolation tests (9.1) **before** the first "Run" button ships.
 8. [ ] Run the review checklists (section 10) on every pull request, using the prompt in 10.6.
+9. [ ] Before launch, run the audit prompts in section 11, in the suggested order.

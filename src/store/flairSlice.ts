@@ -2,10 +2,7 @@ import type { StateCreator } from 'zustand';
 import type { AppState } from './index';
 
 export const FONT_CHOICES = [
-  { id: 'courier', label: 'Courier Prime', stack: "'Courier Prime', ui-monospace, 'SF Mono', Consolas, monospace" },
   { id: 'jetbrains', label: 'JetBrains Mono', stack: "'JetBrains Mono Variable', 'JetBrains Mono', ui-monospace, monospace" },
-  { id: 'fira', label: 'Fira Code', stack: "'Fira Code', ui-monospace, monospace" },
-  { id: 'cascadia', label: 'Cascadia Code', stack: "'Cascadia Code', 'Cascadia Mono', ui-monospace, monospace" },
   { id: 'sfmono', label: 'SF Mono / Menlo', stack: "'SF Mono', Menlo, Monaco, ui-monospace, monospace" },
   { id: 'consolas', label: 'Consolas', stack: "Consolas, 'Courier New', ui-monospace, monospace" },
   { id: 'system', label: 'System monospace', stack: 'ui-monospace, monospace' },
@@ -18,7 +15,6 @@ export interface FlairSettings {
   fontId: FontId;
   fontSize: number;
   ligatures: boolean;
-  // Editor features (shown in the Extensions view)
   minimap: boolean;
   wordWrap: boolean;
   bracketColors: boolean;
@@ -27,7 +23,7 @@ export interface FlairSettings {
 }
 
 export const DEFAULT_FLAIR: FlairSettings = {
-  fontId: 'courier',
+  fontId: 'jetbrains',
   fontSize: 13,
   ligatures: false,
   minimap: true,

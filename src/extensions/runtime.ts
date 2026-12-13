@@ -1,23 +1,43 @@
 /**
- * Extension storage (IndexedDB via idb-keyval) and live Monaco activation
- * for installed Open VSX extensions (themes, snippets, language registrations).
+ * Extension storage (IndexedDB via idb-keyval) and live Monaco/UI activation
+ * for installed Open VSX extensions (color themes, file icon themes, snippets,
+ * language registrations, and language bracket/comment configurations).
  */
 import { get as idbGet, set as idbSet } from 'idb-keyval';
 import type { IDisposable } from 'monaco-editor';
 import { monaco } from '../monaco/setup';
 import { refreshLanguageIndex } from '../monaco/languages';
 import { setExternalEditorTheme } from '../themes/editorTheme';
-import { downloadVsix, getOpenVsxExtension, type MarketplaceExtension } from './openVsx';
-import { convertVscodeTheme, parseJsonc, parseVscodeSnippets, resolveVsixPath, unzipVsix, type ConvertedTheme, type SnippetItem } from './vsix';
+import { downloadVsix, fetchExtensionManifest, getOpenVsxExtension, type MarketplaceExtension } from './openVsx';
+import {
+  convertVscodeTheme,
+  hasSupportedBrowserContributions,
+  parseJsonc,
+  parseLanguageConfiguration,
+  parseVscodeIconTheme,
+  parseVscodeSnippets,
+  resolveVsixPath,
+  unzipVsix,
+  type ConvertedIconTheme,
+  type ConvertedLanguageConfig,
+  type ConvertedTheme,
+  type PackageManifest,
+  type SnippetItem,
+} from './vsix';
 
 const STORAGE_KEY = 'mooncode:extensions:v1';
 
 export interface InstalledTheme {
-  /** Unique theme id: `${extensionId}::${index}`. */
   id: string;
   label: string;
   uiTheme: string;
   theme: ConvertedTheme;
+}
+
+export interface InstalledIconTheme {
+  id: string;
+  label: string;
+  theme: ConvertedIconTheme;
 }
 
 export interface InstalledSnippetSet {
@@ -30,6 +50,7 @@ export interface InstalledLanguage {
   aliases?: string[];
   extensions?: string[];
   filenames?: string[];
+  configuration?: ConvertedLanguageConfig;
 }
 
 export interface InstalledExtension {
@@ -44,20 +65,11 @@ export interface InstalledExtension {
   installedAt: number;
   enabled: boolean;
   themes: InstalledTheme[];
+  iconThemes?: InstalledIconTheme[];
   snippets: InstalledSnippetSet[];
   languages: InstalledLanguage[];
   /** True when the VSIX declares a JS/Node entry point that requires the VS Code Extension Host. */
   hasCodeEntry: boolean;
-}
-
-interface PackageManifest {
-  main?: string;
-  browser?: string;
-  contributes?: {
-    themes?: { id?: string; label?: string; uiTheme?: string; path?: string }[];
-    snippets?: { language?: string; path?: string }[];
-    languages?: { id?: string; aliases?: string[]; extensions?: string[]; filenames?: string[] }[];
-  };
 }
 
 const decoder = new TextDecoder('utf-8');
@@ -112,15 +124,39 @@ export async function saveInstalledExtensions(list: InstalledExtension[]): Promi
 
 /** Downloads, unpacks, and extracts declarative assets from an Open VSX extension. */
 export async function fetchAndUnpackExtension(ext: MarketplaceExtension): Promise<InstalledExtension> {
-  let downloadUrl = ext.downloadUrl;
-  let meta = ext;
-  if (!downloadUrl) {
-    meta = await getOpenVsxExtension(ext.namespace, ext.name);
-    downloadUrl = meta.downloadUrl;
+  if (ext.isDesktopOnly) {
+    throw new Error(
+      `${ext.displayName} ships a native desktop binary (${ext.targetPlatform ?? 'OS-specific'}) and cannot run inside a web browser.`,
+    );
   }
-  if (!downloadUrl) throw new Error(`${ext.displayName} does not have a downloadable VSIX package.`);
 
-  const bytes = await downloadVsix(downloadUrl);
+  let meta = ext;
+  if (!meta.downloadUrl || !meta.manifestUrl) {
+    try {
+      const full = await getOpenVsxExtension(ext.namespace, ext.name);
+      meta = { ...ext, ...full, downloadUrl: full.downloadUrl ?? ext.downloadUrl };
+    } catch {
+      // Fall back to existing search metadata if detail endpoint is unavailable (e.g. mocked).
+    }
+  }
+  if (meta.isDesktopOnly) {
+    throw new Error(
+      `${meta.displayName} ships a native desktop binary (${meta.targetPlatform ?? 'OS-specific'}) and cannot run inside a web browser.`,
+    );
+  }
+  if (!meta.downloadUrl) throw new Error(`${meta.displayName} does not have a downloadable VSIX package.`);
+
+  // Fast pre-flight check: inspect the ~2 KB package.json before downloading a large .vsix archive.
+  if (meta.manifestUrl) {
+    const remotePkg = (await fetchExtensionManifest(meta.manifestUrl)) as PackageManifest | null;
+    if (remotePkg && (remotePkg.main || remotePkg.browser) && !hasSupportedBrowserContributions(remotePkg)) {
+      throw new Error(
+        `${meta.displayName} requires the desktop VS Code runtime (Node.js / Extension Host) and has no themes, icon themes, snippets, or language rules MoonCode can run in the browser.`,
+      );
+    }
+  }
+
+  const bytes = await downloadVsix(meta.downloadUrl);
   const files = await unzipVsix(bytes);
 
   const pkg = (readJsonFromVsix(files, 'package.json') ?? {}) as PackageManifest;
@@ -141,6 +177,21 @@ export async function fetchAndUnpackExtension(ext: MarketplaceExtension): Promis
     });
   }
 
+  const iconThemes: InstalledIconTheme[] = [];
+  for (const [idx, it] of (contributes.iconThemes ?? []).entries()) {
+    if (!it.path) continue;
+    const resolved = resolveVsixPath('package.json', it.path);
+    const raw = readJsonFromVsix(files, resolved);
+    const converted = parseVscodeIconTheme(raw, resolved, files);
+    if (!converted) continue;
+    const label = it.label?.trim() || it.id?.trim() || `${meta.displayName} Icons`;
+    iconThemes.push({
+      id: `${meta.id}::icons::${idx}`,
+      label,
+      theme: converted,
+    });
+  }
+
   const snippets: InstalledSnippetSet[] = [];
   for (const s of contributes.snippets ?? []) {
     if (!s.language || !s.path) continue;
@@ -153,12 +204,19 @@ export async function fetchAndUnpackExtension(ext: MarketplaceExtension): Promis
   const languages: InstalledLanguage[] = [];
   for (const l of contributes.languages ?? []) {
     if (!l.id) continue;
-    if (!l.extensions?.length && !l.filenames?.length) continue;
+    let configuration: ConvertedLanguageConfig | undefined;
+    if (l.configuration) {
+      const cfgPath = resolveVsixPath('package.json', l.configuration);
+      const parsed = parseLanguageConfiguration(readJsonFromVsix(files, cfgPath));
+      if (parsed) configuration = parsed;
+    }
+    if (!l.extensions?.length && !l.filenames?.length && !configuration) continue;
     languages.push({
       id: l.id,
       aliases: l.aliases,
       extensions: l.extensions,
       filenames: l.filenames,
+      configuration,
     });
   }
 
@@ -174,6 +232,7 @@ export async function fetchAndUnpackExtension(ext: MarketplaceExtension): Promis
     installedAt: Date.now(),
     enabled: true,
     themes,
+    iconThemes,
     snippets,
     languages,
     hasCodeEntry: !!(pkg.main || pkg.browser),
@@ -185,12 +244,11 @@ export async function fetchAndUnpackExtension(ext: MarketplaceExtension): Promis
 let activeDisposables: IDisposable[] = [];
 const registeredLanguages = new Set<string>();
 
-/** Syncs all enabled installed extensions (snippets, languages, and active color theme) with Monaco. */
+/** Syncs all enabled installed extensions (snippets, languages, language configs, and active color theme) with Monaco. */
 export function syncExtensionsToMonaco(installed: InstalledExtension[], activeThemeId: string | null) {
   for (const d of activeDisposables) d.dispose();
   activeDisposables = [];
 
-  // 1. Register snippets & languages for enabled extensions.
   let registeredNewLang = false;
   for (const ext of installed) {
     if (!ext.enabled) continue;
@@ -208,6 +266,9 @@ export function syncExtensionsToMonaco(installed: InstalledExtension[], activeTh
           registeredNewLang = true;
         }
         registeredLanguages.add(lang.id);
+      }
+      if (lang.configuration) {
+        activeDisposables.push(monaco.languages.setLanguageConfiguration(lang.id, lang.configuration));
       }
     }
 
@@ -240,7 +301,6 @@ export function syncExtensionsToMonaco(installed: InstalledExtension[], activeTh
   }
   if (registeredNewLang) refreshLanguageIndex();
 
-  // 2. Apply active external color theme (if enabled), else restore MoonCode's default palette.
   let selectedTheme: InstalledTheme | null = null;
   if (activeThemeId) {
     for (const ext of installed) {

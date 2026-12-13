@@ -12,6 +12,7 @@ export default defineConfig({
       '/pty': { target: `ws://localhost:${PTY_PORT}`, ws: true },
       '/health': { target: `http://localhost:${PTY_PORT}` },
       '/git-proxy': { target: `http://localhost:${PTY_PORT}` },
+      '/api/claude': { target: `http://localhost:${PTY_PORT}` },
     },
   },
   worker: { format: 'es' },

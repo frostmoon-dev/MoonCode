@@ -1,4 +1,4 @@
-import { Command, FilePlus2, FolderGit2, GitBranchPlus, Search, Settings2, SquareTerminal } from 'lucide-react';
+import { Command, FilePlus2, FolderGit2, GitBranchPlus, Search, Settings2, Sparkles, SquareTerminal } from 'lucide-react';
 import { useStore } from '../../store';
 import { Kbd } from '../ui/Kbd';
 
@@ -7,6 +7,7 @@ export function Welcome() {
   const actions = [
     { label: 'Clone a repository', keys: undefined, Icon: GitBranchPlus, run: () => st().setGitDialog('clone') },
     { label: 'Switch workspace', keys: undefined, Icon: FolderGit2, run: () => st().setGitDialog('workspaces') },
+    { label: 'Ask Claude', keys: 'mod+shift+a', Icon: Sparkles, run: () => st().showView('claude') },
     { label: 'Go to file', keys: 'mod+p', Icon: Search, run: () => st().openPalette('files') },
     { label: 'Show all commands', keys: 'mod+shift+p', Icon: Command, run: () => st().openPalette('commands') },
     { label: 'New file', keys: 'alt+n', Icon: FilePlus2, run: () => st().startCreate('file') },
@@ -18,7 +19,7 @@ export function Welcome() {
     <div className="flex min-h-0 flex-1 items-center justify-center overflow-auto p-6">
       <div className="w-full max-w-md">
         <h1 className="text-ink">MoonCode</h1>
-        <p className="lead mt-2 mb-6">A quiet place to write code, right in your browser. Clone a repository to work on it from any device.</p>
+        <p className="mt-2 mb-6 text-[length:var(--t-base)] text-muted">Open a repository or start a file.</p>
         <ul className="list rounded-[var(--r-lg)] bg-fill/45 p-2">
           {actions.map(({ label, keys, Icon, run }) => (
             <li key={label} className="min-h-0! p-0!">

@@ -48,7 +48,7 @@ function AuthorForm() {
   const valid = name.trim() && /^\S+@\S+$/.test(email.trim());
   return (
     <form
-      className="mb-4 grid gap-3 rounded-[var(--r-md)] bg-nm-concave p-4 recess-sm"
+      className="mb-4 grid gap-3 rounded-[var(--r-md)] bg-nm-concave p-4"
       onSubmit={(e) => {
         e.preventDefault();
         if (!valid) return;
@@ -56,7 +56,7 @@ function AuthorForm() {
         setEditing(false);
       }}
     >
-      <p className="text-[length:var(--t-sm)] text-narration">Who should commits say they’re from? Use the email on your git account so they link to you.</p>
+      <p className="text-[length:var(--t-sm)] text-narration">Commit author (use your git email):</p>
       <div className="field">
         <label htmlFor={nameId}>Name</label>
         <input id={nameId} value={name} autoComplete="name" onChange={(e) => setName(e.target.value)} />
@@ -96,7 +96,7 @@ function GitBar() {
         title={git.ahead ? `Send ${git.ahead} commit${git.ahead > 1 ? 's' : ''} to the remote` : 'Nothing to push yet'}
       >
         <ArrowUpFromLine className={`h-4 w-4 ${busy === 'push' ? 'animate-pulse' : ''}`} /> Push
-        {git.ahead > 0 && <span className="num">{git.ahead}</span>}
+        {git.ahead > 0 && <span className="tabular">{git.ahead}</span>}
       </button>
     </div>
   );
@@ -140,22 +140,17 @@ export function SourceControlView() {
             }
           }}
           rows={2}
-          placeholder={isGit ? 'What did you change?' : 'Commit message (Ctrl+Enter to commit)'}
+          placeholder={isGit ? 'Commit message…' : 'Commit message (Ctrl+Enter)'}
           aria-label="Commit message"
           className="resize-none"
         />
         <button type="button" disabled={!canCommit} onClick={() => void commit()} className="btn btn-primary mt-3 w-full">
           <Check className="h-4 w-4" /> {busy === 'commit' ? 'Committing…' : 'Commit'}
         </button>
-        <p className="hint mt-3 leading-snug">
-          {isGit
-            ? 'Commits stay on this device until you push. Saved files are included; unsaved edits are saved first.'
-            : 'Committing saves every file as the new starting point for diffs. This history lives in your browser.'}
-        </p>
       </div>
 
-      <h3 className="section-label mx-4 mb-2 font-[family-name:var(--font)]!">
-        Changes <span className="num tracking-normal">{changes.length}</span>
+      <h3 className="section-label mx-4 mb-2">
+        Changes <span className="tabular text-[length:var(--t-xs)] font-normal">{changes.length}</span>
       </h3>
       <ul className="min-h-0 flex-1 overflow-auto pb-4">
           {changes.map((c) => (

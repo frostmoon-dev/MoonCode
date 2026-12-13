@@ -485,7 +485,7 @@ function CloneDialog() {
               </form>
             ) : (
               <>
-                <div className="flex flex-wrap items-center gap-2 rounded-[var(--r-md)] border border-line bg-nm-concave px-3 py-2">
+                <div className="flex flex-wrap items-center gap-2 rounded-[var(--r-md)] bg-nm-concave px-3 py-2">
                   {ghAccount.user.avatarUrl ? (
                     <img src={ghAccount.user.avatarUrl} alt="" className="h-6 w-6 shrink-0 rounded-full" />
                   ) : (
@@ -493,9 +493,9 @@ function CloneDialog() {
                   )}
                   <span className="min-w-0 flex-1 truncate text-[length:var(--t-ui)]">
                     <span className="font-semibold text-ink">@{ghAccount.user.login}</span>
-                    <span className="num ml-2 text-[length:var(--t-xs)] text-muted">
+                    <span className="tabular ml-2 text-[length:var(--t-xs)] text-muted">
                       {ghAccount.repos.length} {ghAccount.repos.length === 1 ? 'repo' : 'repos'}
-                      {ghAccount.token ? ' · public & private' : ' · public only'}
+                      {ghAccount.token ? ' · public & private' : ' · public'}
                     </span>
                   </span>
                   <IconButton
@@ -523,7 +523,7 @@ function CloneDialog() {
                       type="search"
                       value={ghFilter}
                       onChange={(e) => setGhFilter(e.target.value)}
-                      placeholder="Filter repositories by name or language…"
+                      placeholder="Filter repositories…"
                       aria-label="Filter GitHub repositories"
                       disabled={busy}
                       className="pl-10!"
@@ -549,8 +549,21 @@ function CloneDialog() {
                   )}
                 </div>
 
-                <div className="max-h-[280px] overflow-auto rounded-[var(--r-md)] border border-line bg-nm-concave p-1">
-                  {filteredGitHubRepos.length === 0 ? (
+                <div className="max-h-[280px] overflow-auto rounded-[var(--r-md)] bg-nm-concave p-1">
+                  {ghLoading && filteredGitHubRepos.length === 0 ? (
+                    <div className="flex flex-col gap-2 p-2" aria-busy="true" aria-label="Loading repositories">
+                      {[0, 1, 2, 3].map((i) => (
+                        <div key={i} className="flex items-center gap-3 px-2 py-2">
+                          <span className="skeleton h-4 w-4 shrink-0" />
+                          <div className="flex flex-1 flex-col gap-1">
+                            <span className="skeleton h-3.5 w-2/5" />
+                            <span className="skeleton h-3 w-3/5" />
+                          </div>
+                          <span className="skeleton h-8 w-16 shrink-0" />
+                        </div>
+                      ))}
+                    </div>
+                  ) : filteredGitHubRepos.length === 0 ? (
                     <p className="hint px-3 py-6 text-center">
                       {ghAccount.repos.length === 0 ? 'No repositories found for this account.' : 'No repositories match that filter.'}
                     </p>

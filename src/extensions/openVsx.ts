@@ -16,6 +16,10 @@ export interface MarketplaceExtension {
   averageRating: number | null;
   iconUrl: string | null;
   downloadUrl: string | null;
+  manifestUrl: string | null;
+  targetPlatform: string | null;
+  /** True when the download targets a native desktop OS binary (no browser build). */
+  isDesktopOnly: boolean;
   url: string;
   categories: string[];
   timestamp: string;
@@ -33,10 +37,12 @@ interface RawSearchItem {
   averageRating?: number;
   categories?: string[];
   timestamp?: string;
+  targetPlatform?: string | null;
   url?: string;
   files?: {
     download?: string;
     icon?: string;
+    manifest?: string;
   };
 }
 
@@ -46,9 +52,26 @@ interface RawSearchResponse {
 }
 
 const API = 'https://open-vsx.org/api';
+const MAX_VSIX_BYTES = 15 * 1024 * 1024;
+
+/** Detects OS-specific native VSIX targets (e.g. alpine-arm64, linux-x64, win32-x64) that cannot run in a browser. */
+export function detectNativeTarget(targetPlatform?: string | null, downloadUrl?: string | null): string | null {
+  const normalized = targetPlatform?.trim().toLowerCase();
+  if (normalized && normalized !== 'universal' && normalized !== 'web') return normalized;
+  if (downloadUrl) {
+    const match = /@([a-z0-9-]+)\.vsix(?:$|\?)/i.exec(downloadUrl);
+    if (match) {
+      const target = match[1].toLowerCase();
+      if (target !== 'universal' && target !== 'web') return target;
+    }
+  }
+  return null;
+}
 
 function mapExtension(r: RawSearchItem): MarketplaceExtension {
   const id = `${r.namespace}.${r.name}`;
+  const downloadUrl = r.files?.download ?? null;
+  const nativeTarget = detectNativeTarget(r.targetPlatform, downloadUrl);
   return {
     id,
     namespace: r.namespace,
@@ -59,7 +82,10 @@ function mapExtension(r: RawSearchItem): MarketplaceExtension {
     downloadCount: r.downloadCount ?? 0,
     averageRating: typeof r.averageRating === 'number' ? r.averageRating : null,
     iconUrl: r.files?.icon ?? null,
-    downloadUrl: r.files?.download ?? null,
+    downloadUrl,
+    manifestUrl: r.files?.manifest ?? null,
+    targetPlatform: nativeTarget ?? r.targetPlatform ?? null,
+    isDesktopOnly: nativeTarget !== null,
     url: `https://open-vsx.org/extension/${encodeURIComponent(r.namespace)}/${encodeURIComponent(r.name)}`,
     categories: Array.isArray(r.categories) ? r.categories : [],
     timestamp: r.timestamp ?? '',
@@ -109,7 +135,7 @@ export async function searchOpenVsx(
   };
 }
 
-/** Fetches full metadata (including the direct .vsix download URL) for an extension. */
+/** Fetches full metadata (including manifest and direct .vsix URLs) for an extension. */
 export async function getOpenVsxExtension(namespace: string, name: string, signal?: AbortSignal): Promise<MarketplaceExtension> {
   const url = `${API}/${encodeURIComponent(namespace)}/${encodeURIComponent(name)}`;
   let res: Response;
@@ -123,8 +149,20 @@ export async function getOpenVsxExtension(namespace: string, name: string, signa
   return mapExtension((await res.json()) as RawSearchItem);
 }
 
-/** Downloads a .vsix binary from Open VSX. */
-export async function downloadVsix(downloadUrl: string, signal?: AbortSignal): Promise<Uint8Array> {
+/** Fetches an extension's package.json directly from Open VSX before downloading a potentially huge VSIX. */
+export async function fetchExtensionManifest(manifestUrl: string, signal?: AbortSignal): Promise<Record<string, unknown> | null> {
+  try {
+    const res = await fetch(manifestUrl, { headers: { Accept: 'application/json' }, signal });
+    if (!res.ok) return null;
+    const data: unknown = await res.json();
+    return data && typeof data === 'object' ? (data as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Downloads a .vsix binary from Open VSX with a size guard so huge desktop binaries never stall the browser. */
+export async function downloadVsix(downloadUrl: string, signal?: AbortSignal, maxBytes = MAX_VSIX_BYTES): Promise<Uint8Array> {
   let res: Response;
   try {
     res = await fetch(downloadUrl, { signal });
@@ -133,5 +171,15 @@ export async function downloadVsix(downloadUrl: string, signal?: AbortSignal): P
     throw new Error('Could not download the extension package.');
   }
   if (!res.ok) throw new Error(`Extension download failed (${res.status}).`);
-  return new Uint8Array(await res.arrayBuffer());
+  const contentLength = Number(res.headers.get('content-length') ?? 0);
+  if (contentLength > maxBytes) {
+    const mb = Math.round(contentLength / (1024 * 1024));
+    throw new Error(`This package is ${mb} MB (likely a desktop native binary) and is too large to unpack in the browser.`);
+  }
+  const buf = await res.arrayBuffer();
+  if (buf.byteLength > maxBytes) {
+    const mb = Math.round(buf.byteLength / (1024 * 1024));
+    throw new Error(`This package is ${mb} MB and is too large to unpack in the browser.`);
+  }
+  return new Uint8Array(buf);
 }

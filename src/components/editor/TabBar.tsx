@@ -1,4 +1,5 @@
 import { Columns2, GitCompareArrows, Rows2, X } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useState } from 'react';
 import { useStore, type EditorGroup, type Tab } from '../../store';
 import { useIsDirty } from '../../hooks';
@@ -54,7 +55,14 @@ function TabItem({ tab, group, active, groupActive, index, onDragStart, onDrop }
       title={tab.kind === 'diff' ? `${tab.path} (last commit compared with your changes)` : tab.path}
       className={`ed-tab group ${over ? 'outline-2 outline-accent outline-dashed' : ''}`}
     >
-      {active && groupActive && <span aria-hidden className="h-2 w-2 shrink-0 rounded-full bg-accent" />}
+      {active && groupActive && (
+        <motion.span
+          layoutId={`tab-active-${group.id}`}
+          transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.5 }}
+          aria-hidden
+          className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent"
+        />
+      )}
       {tab.kind === 'diff' ? <GitCompareArrows className="h-4 w-4 shrink-0 text-accent" /> : <FileIcon path={tab.path} className="h-4 w-4 shrink-0" />}
       <span className={`min-w-0 truncate ${tab.kind === 'diff' ? 'italic' : ''}`}>
         {name}

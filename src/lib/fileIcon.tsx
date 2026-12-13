@@ -1,4 +1,6 @@
 import { Braces, File, FileCode2, FileJson, FileText, Folder, FolderOpen, Globe, Image, Palette, Settings2, Terminal } from 'lucide-react';
+import { useStore } from '../store';
+import { resolveIconFromTheme, type ConvertedIconTheme } from '../extensions/vsix';
 import { basename, extname } from './path';
 
 const BY_EXT: Record<string, { Icon: typeof File; color: string }> = {
@@ -22,15 +24,39 @@ const BY_EXT: Record<string, { Icon: typeof File; color: string }> = {
   '.png': { Icon: Image, color: '#a3e635' },
 };
 
+function useActiveIconTheme(): ConvertedIconTheme | null {
+  return useStore((s) => {
+    const id = s.activeIconThemeId;
+    if (!id) return null;
+    for (const ext of s.installedExtensions) {
+      if (!ext.enabled || !ext.iconThemes?.length) continue;
+      const hit = ext.iconThemes.find((t) => t.id === id);
+      if (hit) return hit.theme;
+    }
+    return null;
+  });
+}
+
 export function FileIcon({ path, className = 'h-4 w-4' }: { path: string; className?: string }) {
-  const name = basename(path).toLowerCase();
-  if (name === 'package.json' || name.startsWith('tsconfig')) return <Braces className={className} style={{ color: '#f59e0b' }} />;
+  const iconTheme = useActiveIconTheme();
+  const name = basename(path);
+  if (iconTheme) {
+    const src = resolveIconFromTheme(iconTheme, name, 'file');
+    if (src) return <img src={src} alt="" aria-hidden className={`${className} shrink-0 object-contain`} />;
+  }
+  const lower = name.toLowerCase();
+  if (lower === 'package.json' || lower.startsWith('tsconfig')) return <Braces className={className} style={{ color: '#f59e0b' }} />;
   const hit = BY_EXT[extname(path)];
   const Icon = hit?.Icon ?? File;
   return <Icon className={className} style={{ color: hit?.color ?? 'var(--muted)' }} />;
 }
 
-export function FolderIcon({ open, className = 'h-4 w-4' }: { open: boolean; className?: string }) {
+export function FolderIcon({ open, name, className = 'h-4 w-4' }: { open: boolean; name?: string; className?: string }) {
+  const iconTheme = useActiveIconTheme();
+  if (iconTheme) {
+    const src = resolveIconFromTheme(iconTheme, name ?? '', 'dir', open);
+    if (src) return <img src={src} alt="" aria-hidden className={`${className} shrink-0 object-contain`} />;
+  }
   const Icon = open ? FolderOpen : Folder;
   return <Icon className={className} style={{ color: 'var(--accent)' }} />;
 }

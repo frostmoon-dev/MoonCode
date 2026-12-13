@@ -38,6 +38,7 @@ export function getCommands(): Command[] {
     { id: 'workbench.showExplorer', category: 'View', title: 'Show explorer', keybinding: 'mod+shift+e', run: () => openView('explorer') },
     { id: 'workbench.showSearch', category: 'View', title: 'Search in files', keybinding: 'mod+shift+f', run: () => openView('search') },
     { id: 'workbench.showScm', category: 'View', title: 'Show source control', keybinding: 'mod+shift+g', run: () => openView('scm') },
+    { id: 'workbench.showClaude', category: 'View', title: 'Open Claude coding agent', keybinding: 'mod+shift+a', run: () => openView('claude') },
     { id: 'workbench.showExtensions', category: 'View', title: 'Show extensions', keybinding: 'mod+shift+x', run: () => openView('extensions') },
     { id: 'workbench.showAppearance', category: 'Preferences', title: 'Open appearance settings', keybinding: 'mod+,', run: () => openView('appearance') },
     { id: 'workbench.toggleSidebar', category: 'View', title: 'Toggle sidebar', keybinding: 'mod+b', run: () => s().toggleSidebar() },

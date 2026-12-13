@@ -23,16 +23,18 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'mooncode:ui',
-      version: 3,
+      version: 4,
       storage: createJSONStorage(() => localStorage),
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as Omit<Partial<AppState>, 'activeView'> & { activeView?: string };
-        // v2: Nightshade makes Courier Prime the code font; move the old default over once.
-        if (version < 2 && p.flair?.fontId === 'jetbrains') p.flair = { ...p.flair, fontId: 'courier' };
-        // v3: ligatures are off by default, and "Theme & Flair" became "Appearance".
+        // v3: ligatures off by default, and "Theme & Flair" became "Appearance".
         if (version < 3) {
           if (p.flair) p.flair = { ...p.flair, ligatures: false };
           if (p.activeView === 'flair') p.activeView = 'appearance';
+        }
+        // v4: JetBrains Mono is the default code font (dropped Courier Prime / uninstalled options).
+        if (version < 4 && p.flair && !['jetbrains', 'sfmono', 'consolas', 'system'].includes(p.flair.fontId)) {
+          p.flair = { ...p.flair, fontId: 'jetbrains' };
         }
         return p as unknown as AppState;
       },
@@ -51,6 +53,7 @@ export const useStore = create<AppState>()(
         expanded: s.expanded,
         workspace: s.workspace,
         activeEditorThemeId: s.activeEditorThemeId,
+        activeIconThemeId: s.activeIconThemeId,
       }),
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<AppState>;

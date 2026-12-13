@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { Blocks, Files, GitBranch, Search, Settings2, X } from 'lucide-react';
+import { Blocks, Files, GitBranch, Search, Settings2, Sparkles, X } from 'lucide-react';
 import { useStore, type SidebarView } from '../../store';
 import { ExplorerView } from '../views/ExplorerView';
 import { SearchView } from '../views/SearchView';
 import { SourceControlView } from '../views/SourceControlView';
+import { ClaudeView } from '../views/ClaudeView';
 import { ExtensionsView } from '../views/ExtensionsView';
 import { AppearanceView } from '../views/AppearanceView';
 import { IconButton } from '../ui/IconButton';
@@ -12,6 +13,7 @@ const VIEWS: { view: SidebarView; title: string; Icon: typeof Files }[] = [
   { view: 'explorer', title: 'Explorer', Icon: Files },
   { view: 'search', title: 'Search', Icon: Search },
   { view: 'scm', title: 'Source control', Icon: GitBranch },
+  { view: 'claude', title: 'Claude', Icon: Sparkles },
   { view: 'extensions', title: 'Extensions', Icon: Blocks },
   { view: 'appearance', title: 'Appearance', Icon: Settings2 },
 ];
@@ -24,6 +26,8 @@ function View({ view }: { view: SidebarView }) {
       return <SearchView />;
     case 'scm':
       return <SourceControlView />;
+    case 'claude':
+      return <ClaudeView />;
     case 'extensions':
       return <ExtensionsView />;
     case 'appearance':
@@ -82,7 +86,7 @@ export function Sidebar() {
         style={{ width }}
       >
         <header className="flex min-h-12 shrink-0 items-center gap-2 pr-2 pl-4">
-          <h2 className="section-label min-w-0 flex-1 font-[family-name:var(--font)]! text-[length:var(--t-xs)]!">{title}</h2>
+          <h2 className="section-label min-w-0 flex-1">{title}</h2>
           <IconButton label="Close sidebar" onClick={toggleSidebar} className="min-[601px]:hidden">
             <X className="h-4 w-4" />
           </IconButton>

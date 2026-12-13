@@ -37,6 +37,15 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run preview`.
 
 > **Security:** the bridge gives whoever connects a shell as you. It binds to loopback only and refuses WebSocket connections from non-local origins.
 
+## Cloning repositories (in progress)
+
+Browsers can't talk to git hosts directly, so clones go through a small relay at `/git-proxy`:
+
+- **Hosted site (Vercel):** `api/git-proxy.ts`, so cloning works from a phone or tablet with no computer. Only pages from the same site may use it.
+- **Local:** the terminal bridge (`npm run server`) serves the same relay for `npm run dev`.
+
+Both share `server/gitRelay.ts`: only well-known git hosts (add more with `MOONCODE_GIT_HOSTS`), only the read-only clone and fetch endpoints, and an access token is forwarded for that one request and never stored or logged.
+
 ## Features
 
 - **Workbench:** a title bar with search and a light/dark switch, a rail of views, a resizable sidebar (Explorer, Search, Source control, Extensions, Appearance), split editor groups (right or down), a bottom panel (Terminal, Problems, Output) and a status bar. On phones the sidebar opens over the editor.

@@ -48,12 +48,12 @@ function TabItem({ tab, group, active, groupActive, index, onDragStart, onDrop }
       title={tab.kind === 'diff' ? `${tab.path} (Last commit ↔ Working tree)` : tab.path}
       className={`group relative flex h-full shrink-0 cursor-pointer items-center gap-1.5 border-r border-line pr-1.5 pl-3 text-[12.5px] transition-colors ${
         active ? 'bg-canvas/70 text-fg' : 'text-muted hover:bg-hover hover:text-fg'
-      } ${over ? 'shadow-[inset_2px_0_0_var(--mc-accent)]' : ''}`}
+      } ${over ? 'shadow-[inset_2px_0_0_var(--accent)]' : ''}`}
     >
       {active && (
         <motion.span
           layoutId={`tab-underline-${group.id}`}
-          className={`absolute inset-x-0 top-0 h-[2px] ${groupActive ? 'bg-accent shadow-[0_0_8px_var(--mc-accent)]' : 'bg-muted/60'}`}
+          className={`absolute inset-x-0 top-0 h-[2px] ${groupActive ? 'bg-accent shadow-[0_0_8px_var(--accent)]' : 'bg-muted/60'}`}
         />
       )}
       {tab.kind === 'diff' ? <GitCompareArrows className="h-3.5 w-3.5 text-warning" /> : <FileIcon path={tab.path} className="h-3.5 w-3.5" />}

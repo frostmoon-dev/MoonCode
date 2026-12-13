@@ -34,7 +34,7 @@ export function ActivityBar() {
             className={`relative flex h-11 w-12 items-center justify-center transition-colors ${active ? 'text-fg' : 'text-muted hover:text-fg'}`}
           >
             {active && (
-              <motion.span layoutId="activity-indicator" className="absolute top-2 bottom-2 left-0 w-[2px] rounded-r bg-accent shadow-[0_0_10px_var(--mc-accent)]" />
+              <motion.span layoutId="activity-indicator" className="absolute top-2 bottom-2 left-0 w-[2px] rounded-r bg-accent" />
             )}
             <motion.span whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}>
               <Icon className="h-[22px] w-[22px]" strokeWidth={1.6} />

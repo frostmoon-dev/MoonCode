@@ -1,5 +1,7 @@
 # Browser IDE: Foundations
 
+> **Visual style is replaced by `docs/design-system.md` (Nightshade).** Where the two differ on palette, fonts, corners, density or depth, follow the design system. The architecture, security and quality sections here still apply.
+
 Design principles, design system, architecture, security architecture and quality rules for a new browser IDE. Everything here comes from what we built and tested on MoonPaper, adapted to an IDE.
 
 How to read the tags:

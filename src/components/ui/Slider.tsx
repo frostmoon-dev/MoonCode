@@ -11,7 +11,7 @@ interface Props {
 
 export function Slider({ label, value, min, max, step = 1, onChange, format, disabled }: Props) {
   return (
-    <label className={`block py-1.5 font-normal ${disabled ? 'opacity-40' : ''}`}>
+    <label className={`block py-2 font-normal ${disabled ? 'opacity-40' : ''}`}>
       <span className="flex items-center justify-between text-[length:var(--t-ui)]">
         <span className="text-ink">{label}</span>
         <span className="num text-[length:var(--t-sm)] text-muted">{format ? format(value) : value}</span>

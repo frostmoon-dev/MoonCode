@@ -13,7 +13,7 @@ const MODES: { id: ThemePref; label: string }[] = [
 
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mb-6">
+    <section>
       <h3 className="section-label mb-3 font-[family-name:var(--font)]!">{title}</h3>
       {children}
     </section>
@@ -79,7 +79,7 @@ export function AppearanceView() {
   };
 
   return (
-    <div className="min-h-0 flex-1 overflow-auto px-5 pt-1 pb-8">
+    <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-auto px-4 pt-1 pb-8">
       <Section title="Colour mode">
         <ModePicker />
       </Section>
@@ -124,7 +124,7 @@ export function AppearanceView() {
         <Toggle label="Format on save" checked={flair.formatOnSave} onChange={(v) => setFlair({ formatOnSave: v })} />
       </Section>
 
-      <button type="button" className="btn btn-sm btn-danger" onClick={onReset}>
+      <button type="button" className="btn btn-sm btn-danger self-start" onClick={onReset}>
         Reset editor settings
       </button>
     </div>

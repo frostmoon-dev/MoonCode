@@ -65,7 +65,7 @@ export function BottomPanel() {
         onKeyDown={onSeparatorKey}
       />
       <section aria-label="Panel" hidden={!visible} className="pane flex shrink-0 flex-col" style={{ height }}>
-        <div className="flex h-12 shrink-0 items-center gap-1 pr-2 pl-3">
+        <div className="flex min-h-12 shrink-0 items-center gap-1 px-2 py-2">
           <div role="tablist" aria-label="Panel views" className="segmented compact" onKeyDown={onTabKey}>
             {TABS.map((t) => (
               <button
@@ -77,10 +77,10 @@ export function BottomPanel() {
                 aria-controls="panel-body"
                 tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => showPanel(t.id)}
-                className="flex items-center gap-1.5"
+                className="flex items-center gap-2"
               >
                 {t.label}
-                {t.id === 'problems' && problems > 0 && <span className="num rounded-full bg-accent-soft px-1.5 text-[11px] text-accent">{problems}</span>}
+                {t.id === 'problems' && problems > 0 && <span className="num rounded-full bg-accent-soft px-2 text-[11px] text-accent">{problems}</span>}
               </button>
             ))}
           </div>

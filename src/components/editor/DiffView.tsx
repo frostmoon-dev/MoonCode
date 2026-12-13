@@ -38,7 +38,7 @@ export function DiffView({ path }: { path: string }) {
           <span className="text-danger">− Last commit</span> <span className="mx-1">↔</span> <span className="text-ok">+ Your changes (editable)</span>
         </span>
         <IconButton label={sideBySide ? 'Inline view' : 'Side-by-side view'} onClick={() => setSideBySide(!sideBySide)}>
-          {sideBySide ? <Rows2 className="h-3.5 w-3.5" /> : <Columns2 className="h-3.5 w-3.5" />}
+          {sideBySide ? <Rows2 className="h-4 w-4" /> : <Columns2 className="h-4 w-4" />}
         </IconButton>
       </div>
       <div className="relative min-h-0 flex-1">

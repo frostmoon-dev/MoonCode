@@ -19,15 +19,15 @@ export function Welcome() {
       <div className="w-full max-w-md">
         <h1 className="text-ink">MoonCode</h1>
         <p className="lead mt-2 mb-6">A quiet place to write code, right in your browser. Clone a repository to work on it from any device.</p>
-        <ul className="list card px-[var(--s4)]! py-[var(--s1)]!">
+        <ul className="list rounded-[var(--r-lg)] bg-fill/45 p-3">
           {actions.map(({ label, keys, Icon, run }) => (
-            <li key={label} className="p-0! min-h-0!">
+            <li key={label} className="min-h-0! p-0!">
               <button
                 type="button"
                 onClick={run}
-                className="-mx-2 flex min-h-11 w-[calc(100%+16px)] items-center gap-3 rounded-[var(--r-sm)] px-2 text-left text-[length:var(--t-base)] text-ink hover:bg-fill"
+                className="welcome-item flex min-h-10 w-full items-center gap-3 rounded-[var(--r-sm)] px-3 text-left text-[length:var(--t-base)] text-ink hover:bg-fill"
               >
-                <Icon className="h-[18px] w-[18px] text-accent" strokeWidth={1.75} />
+                <Icon className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
                 <span className="flex-1">{label}</span>
                 {keys && <Kbd keys={keys} />}
               </button>

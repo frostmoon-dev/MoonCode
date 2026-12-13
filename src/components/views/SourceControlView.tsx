@@ -80,8 +80,8 @@ function GitBar() {
   if (!git) return null;
   return (
     <div className="mb-4 flex items-center gap-2">
-      <span className="chip h-8! max-w-[45%] min-w-0 gap-1.5 text-ink!" title={`Branch ${git.branch}`}>
-        <GitBranch className="h-3.5 w-3.5 shrink-0" />
+      <span className="chip h-8! max-w-[45%] min-w-0 gap-2 text-ink!" title={`Branch ${git.branch}`}>
+        <GitBranch className="h-4 w-4 shrink-0" />
         <span className="truncate">{git.branch}</span>
       </span>
       <span className="flex-1" />
@@ -127,7 +127,7 @@ export function SourceControlView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="px-5 pb-4">
+      <div className="px-4 pb-4">
         {isGit && <GitBar />}
         {isGit && <AuthorForm />}
         <textarea
@@ -154,7 +154,7 @@ export function SourceControlView() {
         </p>
       </div>
 
-      <h3 className="section-label mx-5 mb-2 font-[family-name:var(--font)]!">
+      <h3 className="section-label mx-4 mb-2 font-[family-name:var(--font)]!">
         Changes <span className="num tracking-normal">{changes.length}</span>
       </h3>
       <ul className="min-h-0 flex-1 overflow-auto pb-4">
@@ -172,17 +172,17 @@ export function SourceControlView() {
               <span className="touch-show hidden items-center group-focus-within:flex group-hover:flex" onClick={(e) => e.stopPropagation()}>
                 {c.status !== 'D' && (
                   <IconButton label="Open changes (diff)" onClick={() => void st().openFile(c.path, { kind: 'diff' })}>
-                    <GitCompareArrows className="h-3.5 w-3.5" />
+                    <GitCompareArrows className="h-4 w-4" />
                   </IconButton>
                 )}
                 <IconButton label="Discard changes" onClick={() => void discard(c)}>
-                  <Undo2 className="h-3.5 w-3.5" />
+                  <Undo2 className="h-4 w-4" />
                 </IconButton>
               </span>
               <span className={`num w-3 shrink-0 text-center text-[11px] font-semibold ${STATUS[c.status].cls}`}>{c.status === 'A' ? 'U' : c.status}</span>
             </li>
           ))}
-        {changes.length === 0 && <li className="hint px-5 py-2">No changes yet. Edit and save a file to see it here.</li>}
+        {changes.length === 0 && <li className="hint px-4 py-2">No changes yet. Edit and save a file to see it here.</li>}
       </ul>
     </div>
   );

@@ -24,7 +24,7 @@ function RailButton({ view, label, Icon, keys, badge }: (typeof ITEMS)[number] &
     >
       <Icon className="h-5 w-5" strokeWidth={1.75} />
       {!!badge && (
-        <span className="num absolute -top-0.5 -right-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] leading-[18px] font-semibold text-on-accent">
+        <span className="num absolute -top-1 -right-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-on-accent">
           {badge}
         </span>
       )}

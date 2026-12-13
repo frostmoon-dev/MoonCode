@@ -69,7 +69,7 @@ function InlineInput({ depth, kind, initial, onSubmit, onCancel }: {
         onKeyDown={onKey}
         onBlur={() => finish(true)}
         data-inline
-        className="ml-1 h-[22px] min-w-0 flex-1 rounded-[var(--r-pill)] border border-accent bg-surface px-2 text-[length:var(--t-ui)] text-ink outline-none"
+        className="ml-1 h-6 min-w-0 flex-1 rounded-[var(--r-pill)] border border-accent bg-surface px-2 text-[length:var(--t-ui)] text-ink outline-none"
       />
     </div>
   );
@@ -222,7 +222,7 @@ export function ExplorerView() {
           >
             <span className="flex w-4 justify-center">
               {isDir && (
-                <ChevronRight className={`h-3.5 w-3.5 text-muted ${open ? 'rotate-90' : ''}`} />
+                <ChevronRight className={`h-4 w-4 text-muted ${open ? 'rotate-90' : ''}`} />
               )}
             </span>
             {isDir ? <FolderIcon open={open} /> : <FileIcon path={node.path} />}
@@ -234,7 +234,7 @@ export function ExplorerView() {
           {isDir && (
             open && (
               <div role="group" className="relative">
-                <span aria-hidden className="absolute top-0 bottom-0 w-px bg-line-quiet" style={{ left: depth * 12 + 23 }} />
+                <span aria-hidden className="absolute top-0 bottom-0 w-px bg-line-quiet" style={{ left: depth * 12 + 24 }} />
                 {renderCreate(node.path, depth + 1)}
                 {renderNodes(children, depth + 1)}
               </div>
@@ -264,16 +264,16 @@ export function ExplorerView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-9 shrink-0 items-center gap-0.5 pr-2 pl-5">
+      <div className="flex min-h-10 shrink-0 items-center gap-1 pr-2 pl-4">
         <button
           type="button"
-          className="-ml-2 flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--r-pill)] px-2 text-left text-[length:var(--t-sm)] font-semibold text-narration hover:bg-fill hover:text-ink"
+          className="ws-btn -ml-2 flex min-w-0 flex-1 items-center gap-1 rounded-[var(--r-pill)] px-2 text-left text-[length:var(--t-sm)] font-semibold text-narration hover:bg-fill hover:text-ink"
           title="Switch workspace or clone a repository"
           onClick={() => st().setGitDialog('workspaces')}
         >
           {workspace?.kind === 'git' && <FolderGit2 className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />}
           <span className="truncate">{workspace?.name ?? 'No workspace'}</span>
-          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
+          <ChevronDown className="h-4 w-4 shrink-0 text-muted" />
         </button>
         <IconButton label="New file…" onClick={() => st().startCreate('file')}>
           <FilePlus2 className="h-4 w-4" />
@@ -286,7 +286,7 @@ export function ExplorerView() {
         </IconButton>
         {workspace?.kind === 'memory' && (
           <IconButton label="Restore the sample workspace" onClick={() => st().resetSampleWorkspace()}>
-            <RotateCcw className="h-3.5 w-3.5" />
+            <RotateCcw className="h-4 w-4" />
           </IconButton>
         )}
         <IconButton label="Collapse folders" onClick={() => useStore.setState({ expanded: {} })}>
@@ -308,13 +308,13 @@ export function ExplorerView() {
       >
         {renderCreate('', 0)}
         {renderNodes(tree, 0)}
-        {tree.length === 0 && !create && <p className="hint px-5 py-3">This folder is empty.</p>}
+        {tree.length === 0 && !create && <p className="hint px-4 py-3">This folder is empty.</p>}
       </div>
 
       {menu && (
           <ul
             role="menu"
-            className="fixed z-50 min-w-[220px] rounded-[var(--r-sm)] border border-line-strong bg-raised p-1.5 raise-lg"
+            className="fixed z-50 min-w-[220px] rounded-[var(--r-md)] border border-line-control bg-raised p-2 raise-lg"
             style={{ left: Math.min(menu.x, window.innerWidth - 230), top: Math.min(menu.y, window.innerHeight - 220) }}
             onMouseDown={(e) => e.stopPropagation()}
           >
@@ -322,7 +322,7 @@ export function ExplorerView() {
               <li key={item.label}>
                 <button
                   role="menuitem"
-                  className={`flex min-h-9 w-full items-center gap-2.5 rounded-[var(--r-pill)] px-3 text-left text-[length:var(--t-ui)] hover:bg-fill ${
+                  className={`menu-item flex min-h-9 w-full items-center gap-2 rounded-[var(--r-xs)] px-3 text-left text-[length:var(--t-ui)] hover:bg-fill ${
                     'danger' in item && item.danger ? 'text-danger' : 'text-ink'
                   }`}
                   onClick={() => {

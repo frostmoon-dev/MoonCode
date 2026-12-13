@@ -1,0 +1,129 @@
+@import 'tailwindcss';
+
+/*
+ * Theme tokens. Every color the UI uses comes from a --mc-* variable so a
+ * theme preset (src/themes) can restyle the whole workbench live by writing
+ * new values on :root. Defaults below are the "Moon Dark" preset.
+ */
+:root {
+  --mc-canvas: #0d1017;
+  --mc-surface: #121620;
+  --mc-surface-2: #171c28;
+  --mc-elevated: #1c2230;
+  --mc-line: #232a3a;
+  --mc-fg: #d7dce8;
+  --mc-muted: #7d8699;
+  --mc-accent: #8ab4ff;
+  --mc-accent-fg: #0d1017;
+  --mc-hover: #ffffff0f;
+  --mc-selection: #8ab4ff26;
+  --mc-danger: #ff6b81;
+  --mc-warning: #ffcb6b;
+  --mc-success: #7fdc9a;
+  --mc-status: #1a2133;
+  --mc-status-fg: #b8c2d9;
+  --mc-glow-1: #5b7cff;
+  --mc-glow-2: #b86bff;
+
+  /* Flair knobs (written by the Flair customizer) */
+  --mc-panel-opacity: 1;
+  --mc-blur: 0px;
+  --mc-glow-strength: 0.35;
+  --mc-font-ui: 'Inter Variable', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mc-font-mono: 'JetBrains Mono Variable', 'JetBrains Mono', 'Fira Code', 'Cascadia Code', ui-monospace, Menlo, monospace;
+
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-canvas: var(--mc-canvas);
+  --color-surface: color-mix(in srgb, var(--mc-surface) calc(var(--mc-panel-opacity) * 100%), transparent);
+  --color-surface-2: color-mix(in srgb, var(--mc-surface-2) calc(var(--mc-panel-opacity) * 100%), transparent);
+  --color-elevated: color-mix(in srgb, var(--mc-elevated) calc(var(--mc-panel-opacity) * 100% + 10%), transparent);
+  --color-line: var(--mc-line);
+  --color-fg: var(--mc-fg);
+  --color-muted: var(--mc-muted);
+  --color-accent: var(--mc-accent);
+  --color-accent-fg: var(--mc-accent-fg);
+  --color-hover: var(--mc-hover);
+  --color-selection: var(--mc-selection);
+  --color-danger: var(--mc-danger);
+  --color-warning: var(--mc-warning);
+  --color-success: var(--mc-success);
+  --color-status: color-mix(in srgb, var(--mc-status) calc(var(--mc-panel-opacity) * 100%), transparent);
+  --color-status-fg: var(--mc-status-fg);
+  --font-ui: var(--mc-font-ui);
+  --font-mono: var(--mc-font-mono);
+}
+
+@utility glass {
+  backdrop-filter: blur(var(--mc-blur)) saturate(140%);
+  -webkit-backdrop-filter: blur(var(--mc-blur)) saturate(140%);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
+}
+
+body {
+  background: var(--mc-canvas);
+  color: var(--mc-fg);
+  font-family: var(--mc-font-ui);
+  font-size: 13px;
+  -webkit-font-smoothing: antialiased;
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--mc-muted) 40%, transparent) transparent;
+}
+
+::selection {
+  background: var(--mc-selection);
+}
+
+/* Range slider themed from tokens */
+.mc-slider {
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(to right, var(--mc-accent) var(--pct), var(--mc-line) var(--pct));
+  outline: none;
+  cursor: pointer;
+}
+.mc-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--mc-fg);
+  border: 2px solid var(--mc-accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--mc-accent) 25%, transparent);
+}
+.mc-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--mc-fg);
+  border: 2px solid var(--mc-accent);
+}
+
+/* Monaco widgets: rounded to match the workbench */
+.monaco-editor .suggest-widget,
+.monaco-editor .monaco-hover {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+/* xterm container */
+.xterm {
+  padding: 6px 0 0 10px;
+  height: 100%;
+}
+.xterm .xterm-viewport {
+  background-color: transparent !important;
+}

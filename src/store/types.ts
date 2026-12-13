@@ -23,7 +23,7 @@ export interface EditorGroup {
   activeTabId: string | null;
 }
 
-export type SidebarView = 'explorer' | 'search' | 'scm' | 'extensions' | 'appearance';
+export type SidebarView = 'explorer' | 'search' | 'scm' | 'claude' | 'extensions' | 'appearance';
 export type PanelTab = 'terminal' | 'problems' | 'output';
 export type ToastKind = 'info' | 'success' | 'warning' | 'error';
 

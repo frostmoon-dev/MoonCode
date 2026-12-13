@@ -289,11 +289,15 @@ export function convertVscodeTheme(raw: unknown, uiTheme?: string): ConvertedThe
     }
   }
 
+  const opaqueHex = (c?: string) => (c && /^#[0-9a-fA-F]{6}$/.test(c) ? c : undefined);
   const isLight = base === 'vs' || base === 'hc-light';
-  const bgSwatch = colors['editor.background'] ?? (isLight ? '#ffffff' : '#1e1e1e');
-  const fgSwatch = colors['editor.foreground'] ?? (isLight ? '#1e1e1e' : '#d4d4d4');
+  const bgSwatch = opaqueHex(colors['editor.background']) ?? colors['editor.background'] ?? (isLight ? '#ffffff' : '#1e1e1e');
+  const fgSwatch = opaqueHex(colors['editor.foreground']) ?? colors['editor.foreground'] ?? (isLight ? '#1e1e1e' : '#d4d4d4');
   const kwRule = rules.find((r) => r.token === 'keyword' && r.foreground);
-  const accentSwatch = colors['focusBorder'] ?? colors['editorCursor.foreground'] ?? (kwRule?.foreground ? `#${kwRule.foreground}` : '#89a6b8');
+  const accentSwatch =
+    opaqueHex(colors['editorCursor.foreground']) ??
+    opaqueHex(colors['focusBorder']) ??
+    (kwRule?.foreground ? `#${kwRule.foreground.slice(0, 6)}` : '#89a6b8');
 
   return {
     base,
@@ -340,4 +344,213 @@ export function resolveVsixPath(baseFile: string, rel: string): string {
     else parts.push(seg);
   }
   return parts.join('/');
+}
+
+export interface ConvertedIconTheme {
+  /** Maps icon definition id -> data URI (svg/png). */
+  icons: Record<string, string>;
+  file?: string;
+  folder?: string;
+  folderExpanded?: string;
+  fileNames: Record<string, string>;
+  fileExtensions: Record<string, string>;
+  folderNames: Record<string, string>;
+  folderNamesExpanded: Record<string, string>;
+}
+
+export interface ConvertedLanguageConfig {
+  comments?: { lineComment?: string; blockComment?: [string, string] };
+  brackets?: [string, string][];
+  autoClosingPairs?: { open: string; close: string; notIn?: string[] }[];
+  surroundingPairs?: { open: string; close: string }[];
+}
+
+export interface PackageManifest {
+  main?: string;
+  browser?: string;
+  contributes?: {
+    themes?: { id?: string; label?: string; uiTheme?: string; path?: string }[];
+    iconThemes?: { id?: string; label?: string; path?: string }[];
+    snippets?: { language?: string; path?: string }[];
+    languages?: { id?: string; aliases?: string[]; extensions?: string[]; filenames?: string[]; configuration?: string }[];
+  };
+}
+
+/** Returns true when a VS Code package.json declares themes, icon themes, snippets, or file-mapped languages MoonCode can run. */
+export function hasSupportedBrowserContributions(pkg: PackageManifest): boolean {
+  const c = pkg.contributes;
+  if (!c) return false;
+  if (Array.isArray(c.themes) && c.themes.some((t) => !!t.path)) return true;
+  if (Array.isArray(c.iconThemes) && c.iconThemes.some((t) => !!t.path)) return true;
+  if (Array.isArray(c.snippets) && c.snippets.some((s) => !!s.language && !!s.path)) return true;
+  if (Array.isArray(c.languages) && c.languages.some((l) => !!l.id && !!(l.extensions?.length || l.filenames?.length || l.configuration))) return true;
+  return false;
+}
+
+function bytesToBase64(bytes: Uint8Array): string {
+  let binary = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(binary);
+}
+
+function lowercaseKeys(rec: unknown): Record<string, string> {
+  const out: Record<string, string> = {};
+  if (!rec || typeof rec !== 'object') return out;
+  for (const [k, v] of Object.entries(rec as Record<string, unknown>)) {
+    if (typeof v === 'string' && v) out[k.toLowerCase()] = v;
+  }
+  return out;
+}
+
+/** Converts a VS Code file icon theme JSON + embedded SVG/PNG assets inside a VSIX into a lightweight lookup map. */
+export function parseVscodeIconTheme(
+  raw: unknown,
+  themeFilePath: string,
+  files: Map<string, Uint8Array>,
+): ConvertedIconTheme | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const defs = obj.iconDefinitions as Record<string, { iconPath?: string }> | undefined;
+  if (!defs || typeof defs !== 'object') return null;
+
+  const file = typeof obj.file === 'string' ? obj.file : undefined;
+  const folder = typeof obj.folder === 'string' ? obj.folder : undefined;
+  const folderExpanded = typeof obj.folderExpanded === 'string' ? obj.folderExpanded : undefined;
+  const fileNames = lowercaseKeys(obj.fileNames);
+  const fileExtensions = lowercaseKeys(obj.fileExtensions);
+  const folderNames = lowercaseKeys(obj.folderNames);
+  const folderNamesExpanded = lowercaseKeys(obj.folderNamesExpanded);
+
+  const referenced = new Set<string>();
+  if (file) referenced.add(file);
+  if (folder) referenced.add(folder);
+  if (folderExpanded) referenced.add(folderExpanded);
+  for (const v of Object.values(folderNames)) referenced.add(v);
+  for (const v of Object.values(folderNamesExpanded)) referenced.add(v);
+  for (const v of Object.values(fileNames)) referenced.add(v);
+  for (const v of Object.values(fileExtensions)) referenced.add(v);
+
+  const icons: Record<string, string> = {};
+  let count = 0;
+  for (const id of referenced) {
+    if (count >= 2000) break;
+    const iconPath = defs[id]?.iconPath;
+    if (typeof iconPath !== 'string' || !iconPath) continue;
+    const resolved = resolveVsixPath(themeFilePath, iconPath);
+    const bytes = files.get(resolved);
+    if (!bytes || bytes.byteLength > 64 * 1024) continue;
+    const lower = resolved.toLowerCase();
+    const mime = lower.endsWith('.svg')
+      ? 'image/svg+xml'
+      : lower.endsWith('.png')
+        ? 'image/png'
+        : lower.endsWith('.webp')
+          ? 'image/webp'
+          : null;
+    if (!mime) continue;
+    icons[id] = `data:${mime};base64,${bytesToBase64(bytes)}`;
+    count++;
+  }
+
+  if (!count) return null;
+  return { icons, file, folder, folderExpanded, fileNames, fileExtensions, folderNames, folderNamesExpanded };
+}
+
+/** Resolves a file or folder icon data URI from an active VS Code icon theme. */
+export function resolveIconFromTheme(
+  theme: ConvertedIconTheme,
+  name: string,
+  kind: 'file' | 'dir',
+  open = false,
+): string | null {
+  const lower = name.toLowerCase();
+  if (kind === 'dir') {
+    const id = (open ? theme.folderNamesExpanded[lower] : undefined) ?? theme.folderNames[lower] ?? (open ? theme.folderExpanded : undefined) ?? theme.folder;
+    return id ? (theme.icons[id] ?? null) : null;
+  }
+  const byName = theme.fileNames[lower];
+  if (byName && theme.icons[byName]) return theme.icons[byName];
+  // Match multi-part extensions first (e.g. "d.ts", "spec.ts"), then final extension ("ts").
+  const parts = lower.split('.');
+  for (let i = 1; i < parts.length; i++) {
+    const ext = parts.slice(i).join('.');
+    const id = theme.fileExtensions[ext];
+    if (id && theme.icons[id]) return theme.icons[id];
+  }
+  return theme.file ? (theme.icons[theme.file] ?? null) : null;
+}
+
+/** Converts a VS Code language-configuration.json file into Monaco's language configuration shape. */
+export function parseLanguageConfiguration(raw: unknown): ConvertedLanguageConfig | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const out: ConvertedLanguageConfig = {};
+  let hasAny = false;
+
+  if (obj.comments && typeof obj.comments === 'object') {
+    const c = obj.comments as { lineComment?: unknown; blockComment?: unknown };
+    const comments: ConvertedLanguageConfig['comments'] = {};
+    if (typeof c.lineComment === 'string') comments.lineComment = c.lineComment;
+    if (Array.isArray(c.blockComment) && c.blockComment.length === 2 && c.blockComment.every((x) => typeof x === 'string')) {
+      comments.blockComment = [c.blockComment[0] as string, c.blockComment[1] as string];
+    }
+    if (comments.lineComment || comments.blockComment) {
+      out.comments = comments;
+      hasAny = true;
+    }
+  }
+
+  const parsePairs = (val: unknown): [string, string][] =>
+    Array.isArray(val)
+      ? val.filter((p): p is [string, string] => Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string')
+      : [];
+
+  const brackets = parsePairs(obj.brackets);
+  if (brackets.length) {
+    out.brackets = brackets;
+    hasAny = true;
+  }
+
+  if (Array.isArray(obj.autoClosingPairs)) {
+    const pairs: { open: string; close: string; notIn?: string[] }[] = [];
+    for (const p of obj.autoClosingPairs) {
+      if (Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string') {
+        pairs.push({ open: p[0], close: p[1] });
+      } else if (p && typeof p === 'object') {
+        const o = p as { open?: unknown; close?: unknown; notIn?: unknown };
+        if (typeof o.open === 'string' && typeof o.close === 'string') {
+          pairs.push({
+            open: o.open,
+            close: o.close,
+            notIn: Array.isArray(o.notIn) ? o.notIn.filter((x): x is string => typeof x === 'string') : undefined,
+          });
+        }
+      }
+    }
+    if (pairs.length) {
+      out.autoClosingPairs = pairs;
+      hasAny = true;
+    }
+  }
+
+  if (Array.isArray(obj.surroundingPairs)) {
+    const pairs: { open: string; close: string }[] = [];
+    for (const p of obj.surroundingPairs) {
+      if (Array.isArray(p) && p.length === 2 && typeof p[0] === 'string' && typeof p[1] === 'string') {
+        pairs.push({ open: p[0], close: p[1] });
+      } else if (p && typeof p === 'object') {
+        const o = p as { open?: unknown; close?: unknown };
+        if (typeof o.open === 'string' && typeof o.close === 'string') pairs.push({ open: o.open, close: o.close });
+      }
+    }
+    if (pairs.length) {
+      out.surroundingPairs = pairs;
+      hasAny = true;
+    }
+  }
+
+  return hasAny ? out : null;
 }

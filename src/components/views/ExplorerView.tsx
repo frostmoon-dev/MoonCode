@@ -225,7 +225,7 @@ export function ExplorerView() {
                 <ChevronRight className={`h-4 w-4 text-muted ${open ? 'rotate-90' : ''}`} />
               )}
             </span>
-            {isDir ? <FolderIcon open={open} /> : <FileIcon path={node.path} />}
+            {isDir ? <FolderIcon open={open} name={name} /> : <FileIcon path={node.path} />}
             <span className={`ml-1 truncate ${status === 'A' ? 'text-ok' : status === 'M' ? 'spark' : ''}`}>{name}</span>
             <span className="flex-1" />
             {dirty.has(node.path) && <span className="h-2 w-2 shrink-0 rounded-full bg-ink/70" title="Unsaved changes" />}

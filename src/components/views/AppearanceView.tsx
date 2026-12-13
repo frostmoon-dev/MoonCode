@@ -14,7 +14,7 @@ const MODES: { id: ThemePref; label: string }[] = [
 function Section({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section>
-      <h3 className="section-label mb-3 font-[family-name:var(--font)]!">{title}</h3>
+      <h3 className="section-label mb-3">{title}</h3>
       {children}
     </section>
   );
@@ -56,7 +56,7 @@ function ModePicker() {
           </button>
         ))}
       </div>
-      <p className="hint mt-2">{pref === 'system' ? `Following your device, which is set to ${mode}.` : `Always ${mode}.`}</p>
+      <p className="hint mt-2">{pref === 'system' ? `Following your device (${mode}).` : `Always ${mode}.`}</p>
     </>
   );
 }
@@ -68,20 +68,26 @@ export function AppearanceView() {
   const reset = useStore((s) => s.resetFlair);
   const installedExtensions = useStore((s) => s.installedExtensions);
   const activeEditorThemeId = useStore((s) => s.activeEditorThemeId);
+  const activeIconThemeId = useStore((s) => s.activeIconThemeId);
   const setActiveEditorTheme = useStore((s) => s.setActiveEditorTheme);
+  const setActiveIconTheme = useStore((s) => s.setActiveIconTheme);
   const installedThemes = installedExtensions.filter((e) => e.enabled).flatMap((e) => e.themes.map((t) => ({ ...t, extName: e.displayName })));
+  const installedIconThemes = installedExtensions
+    .filter((e) => e.enabled)
+    .flatMap((e) => (e.iconThemes ?? []).map((t) => ({ ...t, extName: e.displayName })));
   const stack = FONT_CHOICES.find((f) => f.id === flair.fontId)?.stack;
 
   const onReset = async () => {
     const ok = await confirm({
       title: 'Reset editor settings?',
-      message: 'Font, text size, ligatures and the editor options go back to their defaults. Your light or dark choice stays.',
+      message: 'Font, size, themes, and editor toggles go back to their defaults.',
       confirmLabel: 'Reset settings',
       danger: true,
     });
     if (ok) {
       reset();
       setActiveEditorTheme(null);
+      setActiveIconTheme(null);
     }
   };
 
@@ -91,22 +97,43 @@ export function AppearanceView() {
         <ModePicker />
       </Section>
 
-      {installedThemes.length > 0 && (
-        <Section title="Editor colour theme">
-          <div className="field">
-            <label htmlFor="editor-theme-select">Active theme</label>
-            <select
-              id="editor-theme-select"
-              value={activeEditorThemeId ?? ''}
-              onChange={(e) => setActiveEditorTheme(e.target.value || null)}
-            >
-              <option value="">Default (Black Diamond &amp; Odyssey)</option>
-              {installedThemes.map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.label} — {t.extName}
-                </option>
-              ))}
-            </select>
+      {(installedThemes.length > 0 || installedIconThemes.length > 0) && (
+        <Section title="Installed themes">
+          <div className="flex flex-col gap-3">
+            {installedThemes.length > 0 && (
+              <div className="field">
+                <label htmlFor="editor-theme-select">Editor colours</label>
+                <select
+                  id="editor-theme-select"
+                  value={activeEditorThemeId ?? ''}
+                  onChange={(e) => setActiveEditorTheme(e.target.value || null)}
+                >
+                  <option value="">Default (Black Diamond &amp; Odyssey)</option>
+                  {installedThemes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label} — {t.extName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
+            {installedIconThemes.length > 0 && (
+              <div className="field">
+                <label htmlFor="icon-theme-select">File icons</label>
+                <select
+                  id="icon-theme-select"
+                  value={activeIconThemeId ?? ''}
+                  onChange={(e) => setActiveIconTheme(e.target.value || null)}
+                >
+                  <option value="">Default (Lucide)</option>
+                  {installedIconThemes.map((t) => (
+                    <option key={t.id} value={t.id}>
+                      {t.label} — {t.extName}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
           </div>
         </Section>
       )}

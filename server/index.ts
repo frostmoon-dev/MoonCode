@@ -141,6 +141,35 @@ app.get('/health', (_req, res) => {
 // Lets the browser clone repositories (see server/gitProxy.ts).
 app.use('/git-proxy', gitProxy(isAllowedOrigin));
 
+// Same-origin Anthropic Messages API proxy for MoonCode's native Claude panel during local dev.
+app.post('/api/claude', express.text({ type: '*/*', limit: '512kb' }), async (req, res) => {
+  if (!isAllowedOrigin(req.headers.origin)) {
+    res.status(403).json({ error: { message: 'Forbidden origin' } });
+    return;
+  }
+  const userKey = typeof req.headers['x-api-key'] === 'string' ? req.headers['x-api-key'].trim() : '';
+  const apiKey = userKey || process.env.ANTHROPIC_API_KEY?.trim() || '';
+  if (!apiKey) {
+    res.status(401).json({ error: { message: 'Missing Anthropic API key.' } });
+    return;
+  }
+  try {
+    const upstream = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'content-type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+      },
+      body: typeof req.body === 'string' ? req.body : JSON.stringify(req.body ?? {}),
+    });
+    const text = await upstream.text();
+    res.status(upstream.status).type(upstream.headers.get('content-type') ?? 'application/json').send(text);
+  } catch (err) {
+    res.status(502).json({ error: { message: err instanceof Error ? err.message : 'Upstream request failed.' } });
+  }
+});
+
 const server = createServer(app);
 const wss = new WebSocketServer({ noServer: true });
 

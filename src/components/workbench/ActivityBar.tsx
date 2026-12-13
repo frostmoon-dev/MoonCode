@@ -1,4 +1,5 @@
-import { Blocks, Files, GitBranch, Search, Settings2 } from 'lucide-react';
+import { Blocks, Files, GitBranch, Search, Settings2, Sparkles } from 'lucide-react';
+import { motion } from 'motion/react';
 import { useStore, type SidebarView } from '../../store';
 import { useChanges } from '../../hooks';
 import { formatKeys } from '../../lib/platform';
@@ -7,6 +8,7 @@ const ITEMS: { view: SidebarView; label: string; Icon: typeof Files; keys?: stri
   { view: 'explorer', label: 'Explorer', Icon: Files, keys: 'mod+shift+e' },
   { view: 'search', label: 'Search', Icon: Search, keys: 'mod+shift+f' },
   { view: 'scm', label: 'Source control', Icon: GitBranch, keys: 'mod+shift+g' },
+  { view: 'claude', label: 'Claude', Icon: Sparkles, keys: 'mod+shift+a' },
   { view: 'extensions', label: 'Extensions', Icon: Blocks, keys: 'mod+shift+x' },
 ];
 
@@ -22,9 +24,17 @@ function RailButton({ view, label, Icon, keys, badge }: (typeof ITEMS)[number] &
       aria-pressed={active}
       onClick={() => showView(view)}
     >
-      <Icon className="h-5 w-5" strokeWidth={1.75} />
+      {active && (
+        <motion.span
+          layoutId="rail-active-pill"
+          transition={{ type: 'spring', stiffness: 520, damping: 38, mass: 0.5 }}
+          aria-hidden
+          className="absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent"
+        />
+      )}
+      <Icon className="relative h-5 w-5" strokeWidth={1.75} />
       {!!badge && (
-        <span className="num absolute -top-1 -right-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-on-accent">
+        <span className="tabular absolute -top-1 -right-1 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] leading-4 font-semibold text-on-accent">
           {badge}
         </span>
       )}

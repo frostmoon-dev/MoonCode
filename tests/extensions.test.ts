@@ -1,8 +1,18 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { deflateRawSync } from 'node:zlib';
-import { convertVscodeTheme, parseJsonc, parseVscodeSnippets, resolveVsixPath, unzipVsix } from '../src/extensions/vsix.ts';
-import { formatDownloads } from '../src/extensions/openVsx.ts';
+import {
+  convertVscodeTheme,
+  hasSupportedBrowserContributions,
+  parseJsonc,
+  parseLanguageConfiguration,
+  parseVscodeIconTheme,
+  parseVscodeSnippets,
+  resolveIconFromTheme,
+  resolveVsixPath,
+  unzipVsix,
+} from '../src/extensions/vsix.ts';
+import { detectNativeTarget, formatDownloads } from '../src/extensions/openVsx.ts';
 
 /** Builds a minimal valid ZIP archive with both stored and deflated entries for testing. */
 function makeZip(entries: { name: string; content: string; deflate?: boolean }[]): Uint8Array {
@@ -128,4 +138,98 @@ test('resolveVsixPath and formatDownloads work cleanly', () => {
   assert.equal(formatDownloads(1_540_000), '1.5M');
   assert.equal(formatDownloads(12_000), '12K');
   assert.equal(formatDownloads(420), '420');
+});
+
+test('detectNativeTarget flags OS-specific binaries and allows universal/web packages', () => {
+  assert.equal(
+    detectNativeTarget(
+      null,
+      'https://open-vsx.org/api/Anthropic/claude-code/alpine-arm64/2.1.346/file/Anthropic.claude-code-2.1.346@alpine-arm64.vsix',
+    ),
+    'alpine-arm64',
+  );
+  assert.equal(detectNativeTarget('darwin-arm64', null), 'darwin-arm64');
+  assert.equal(detectNativeTarget('universal', 'https://open-vsx.org/api/saoudrizwan/claude-dev/4.1.28/file/saoudrizwan.claude-dev-4.1.28.vsix'), null);
+  assert.equal(detectNativeTarget('web', 'https://example.com/pkg@web.vsix'), null);
+});
+
+test('hasSupportedBrowserContributions distinguishes declarative assets from Node-only extensions', () => {
+  assert.equal(
+    hasSupportedBrowserContributions({
+      main: './dist/extension.js',
+      contributes: {},
+    }),
+    false,
+  );
+  assert.equal(
+    hasSupportedBrowserContributions({
+      contributes: { themes: [{ label: 'Tokyo Night', path: './themes/tokyo-night.json' }] },
+    }),
+    true,
+  );
+  assert.equal(
+    hasSupportedBrowserContributions({
+      contributes: { snippets: [{ language: 'typescript', path: './snippets/ts.json' }] },
+    }),
+    true,
+  );
+  assert.equal(
+    hasSupportedBrowserContributions({
+      contributes: { languages: [{ id: 'astro', extensions: ['.astro'] }] },
+    }),
+    true,
+  );
+  assert.equal(
+    hasSupportedBrowserContributions({
+      contributes: { iconThemes: [{ id: 'material', path: './icons.json' }] },
+    }),
+    true,
+  );
+});
+
+test('parseVscodeIconTheme extracts SVG icons and resolves file names, multi-part extensions, and folders', () => {
+  const enc = new TextEncoder();
+  const files = new Map<string, Uint8Array>([
+    ['icons/ts.svg', enc.encode('<svg viewBox="0 0 16 16"></svg>')],
+    ['icons/dts.svg', enc.encode('<svg viewBox="0 0 16 16"><circle/></svg>')],
+    ['icons/pkg.svg', enc.encode('<svg viewBox="0 0 16 16"><rect/></svg>')],
+    ['icons/src.svg', enc.encode('<svg viewBox="0 0 16 16"><path/></svg>')],
+    ['icons/src-open.svg', enc.encode('<svg viewBox="0 0 16 16"><line/></svg>')],
+  ]);
+  const theme = parseVscodeIconTheme(
+    {
+      iconDefinitions: {
+        ts: { iconPath: './icons/ts.svg' },
+        dts: { iconPath: './icons/dts.svg' },
+        pkg: { iconPath: './icons/pkg.svg' },
+        srcClosed: { iconPath: './icons/src.svg' },
+        srcOpen: { iconPath: './icons/src-open.svg' },
+      },
+      fileNames: { 'package.json': 'pkg' },
+      fileExtensions: { ts: 'ts', 'd.ts': 'dts' },
+      folderNames: { src: 'srcClosed' },
+      folderNamesExpanded: { src: 'srcOpen' },
+    },
+    'material-icons.json',
+    files,
+  );
+  assert.ok(theme);
+  assert.ok(resolveIconFromTheme(theme, 'index.ts', 'file')?.startsWith('data:image/svg+xml;base64,'));
+  assert.equal(resolveIconFromTheme(theme, 'types.d.ts', 'file'), theme.icons.dts);
+  assert.equal(resolveIconFromTheme(theme, 'package.json', 'file'), theme.icons.pkg);
+  assert.equal(resolveIconFromTheme(theme, 'src', 'dir', false), theme.icons.srcClosed);
+  assert.equal(resolveIconFromTheme(theme, 'src', 'dir', true), theme.icons.srcOpen);
+});
+
+test('parseLanguageConfiguration extracts comments, brackets, and auto-closing pairs', () => {
+  const cfg = parseLanguageConfiguration({
+    comments: { lineComment: '//', blockComment: ['/*', '*/'] },
+    brackets: [['{', '}'], ['(', ')']],
+    autoClosingPairs: [{ open: '"', close: '"', notIn: ['string'] }, ['[', ']']],
+  });
+  assert.ok(cfg);
+  assert.equal(cfg.comments?.lineComment, '//');
+  assert.deepEqual(cfg.comments?.blockComment, ['/*', '*/']);
+  assert.equal(cfg.brackets?.length, 2);
+  assert.equal(cfg.autoClosingPairs?.length, 2);
 });

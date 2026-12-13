@@ -2,6 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [{ "source": "/git-proxy/:relay*", "destination": "/api/git-proxy?relay=:relay*" }],
   "functions": {
-    "api/git-proxy.ts": { "maxDuration": 60 }
+    "api/git-proxy.ts": { "maxDuration": 60 },
+    "api/claude.ts": { "maxDuration": 60 }
   }
 }

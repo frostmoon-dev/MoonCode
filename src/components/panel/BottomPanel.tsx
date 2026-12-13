@@ -104,7 +104,7 @@ export function BottomPanel() {
             <ChevronDown className="h-4 w-4" />
           </IconButton>
         </div>
-        <div id="panel-body" role="tabpanel" aria-labelledby={`panel-tab-${tab}`} className="relative mx-2 mb-2 min-h-0 flex-1 overflow-hidden rounded-[var(--r-md)] bg-nm-concave recess">
+        <div id="panel-body" role="tabpanel" aria-labelledby={`panel-tab-${tab}`} className="relative mx-2 mb-2 min-h-0 flex-1 overflow-hidden rounded-[var(--r-xs)] bg-nm-concave recess">
           <div className={`absolute inset-0 ${tab === 'terminal' ? '' : 'invisible'}`}>
             <TerminalPanel visible={visible && tab === 'terminal'} />
           </div>

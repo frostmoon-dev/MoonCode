@@ -6,7 +6,7 @@ import { useThemeMode } from '../../themes/mode';
 import { languageForPath, languageLabel } from '../../monaco/languages';
 
 function Item({ children, onClick, title, className = '' }: { children: ReactNode; onClick?: () => void; title?: string; className?: string }) {
-  const cls = `status-item flex items-center gap-2 rounded-[var(--r-pill)] px-2 whitespace-nowrap ${className}`;
+  const cls = `status-item flex items-center gap-2 rounded-[var(--r-sm)] px-2 whitespace-nowrap ${className}`;
   return onClick ? (
     <button type="button" title={title} onClick={onClick} className={`${cls} hover:bg-[color-mix(in_srgb,var(--nav-ink)_10%,transparent)] focus-visible:outline-[var(--nav-ink)]`}>
       {children}

@@ -39,7 +39,7 @@ function AuthorForm() {
         <span className="min-w-0 truncate">
           Committing as <span className="text-narration">{author.name}</span>
         </span>
-        <button type="button" className="btn-quiet shrink-0 rounded-[var(--r-pill)] px-2 py-1 text-accent underline-offset-2 hover:underline" onClick={() => setEditing(true)}>
+        <button type="button" className="btn-quiet shrink-0 rounded-[var(--r-sm)] px-2 py-1 text-accent underline-offset-2 hover:underline" onClick={() => setEditing(true)}>
           Change
         </button>
       </p>

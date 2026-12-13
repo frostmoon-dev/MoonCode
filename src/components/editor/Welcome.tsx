@@ -19,13 +19,13 @@ export function Welcome() {
       <div className="w-full max-w-md">
         <h1 className="text-ink">MoonCode</h1>
         <p className="lead mt-2 mb-6">A quiet place to write code, right in your browser. Clone a repository to work on it from any device.</p>
-        <ul className="list rounded-[var(--r-lg)] bg-fill/45 p-3">
+        <ul className="list rounded-[var(--r-lg)] bg-fill/45 p-2">
           {actions.map(({ label, keys, Icon, run }) => (
             <li key={label} className="min-h-0! p-0!">
               <button
                 type="button"
                 onClick={run}
-                className="welcome-item flex min-h-10 w-full items-center gap-3 rounded-[var(--r-sm)] px-3 text-left text-[length:var(--t-base)] text-ink hover:bg-fill"
+                className="welcome-item flex min-h-10 w-full items-center gap-3 rounded-[var(--r-xs)] px-3 text-left text-[length:var(--t-base)] text-ink hover:bg-fill"
               >
                 <Icon className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />
                 <span className="flex-1">{label}</span>

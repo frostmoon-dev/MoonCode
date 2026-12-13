@@ -23,7 +23,7 @@ export function Breadcrumbs({ path, kind }: { path: string; kind: TabKind }) {
             <button
               type="button"
               onClick={() => reveal(i)}
-              className={`crumb-btn flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] px-1 hover:bg-fill hover:text-ink ${last ? 'text-narration' : ''}`}
+              className={`crumb-btn flex shrink-0 items-center gap-1 rounded-[var(--r-sm)] px-1 hover:bg-fill hover:text-ink ${last ? 'text-narration' : ''}`}
             >
               {last ? <FileIcon path={path} className="h-4 w-4" /> : <FolderIcon open className="h-4 w-4" />}
               {p}

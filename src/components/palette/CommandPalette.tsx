@@ -30,7 +30,7 @@ function Highlight({ text, indices, offset = 0 }: { text: string; indices: numbe
 }
 
 const ITEM =
-  'cmd-item flex min-h-9 cursor-pointer items-center gap-2 rounded-[var(--r-pill)] px-3 text-[length:var(--t-ui)] text-narration data-[selected=true]:bg-accent-soft data-[selected=true]:text-ink';
+  'cmd-item flex min-h-9 cursor-pointer items-center gap-2 rounded-[var(--r-sm)] px-3 text-[length:var(--t-ui)] text-narration data-[selected=true]:bg-accent-soft data-[selected=true]:text-ink';
 
 export function CommandPalette() {
   const palette = useStore((s) => s.palette);

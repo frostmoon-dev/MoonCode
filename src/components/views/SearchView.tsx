@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { CaseSensitive, ChevronRight, Regex, Replace, ReplaceAll, WholeWord } from 'lucide-react';
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { useStore } from '../../store';
@@ -100,51 +99,47 @@ export function SearchView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex gap-1 px-2 pb-2">
-        <IconButton label="Toggle Replace" onClick={() => setShowReplace(!showReplace)} className="mt-0.5">
-          <motion.span animate={{ rotate: showReplace ? 90 : 0 }} className="flex">
-            <ChevronRight className="h-4 w-4" />
-          </motion.span>
+      <div className="flex gap-1 px-3 pb-3">
+        <IconButton label={showReplace ? 'Hide replace' : 'Show replace'} aria-expanded={showReplace} onClick={() => setShowReplace(!showReplace)} className="mt-1.5">
+          <ChevronRight className={`h-4 w-4 ${showReplace ? 'rotate-90' : ''}`} />
         </IconButton>
-        <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-          <div className="flex items-center rounded-md border border-line bg-canvas/60 pr-1 focus-within:border-accent">
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="relative">
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search"
               aria-label="Search"
-              className="h-7 min-w-0 flex-1 bg-transparent px-2 text-[13px] text-fg outline-none placeholder:text-muted"
+              className="pr-[100px]! pl-4!"
             />
-            {toggleBtn(matchCase, setMatchCase, 'Match Case', CaseSensitive)}
-            {toggleBtn(wholeWord, setWholeWord, 'Match Whole Word', WholeWord)}
-            {toggleBtn(regex, setRegex, 'Use Regular Expression', Regex)}
+            <span className="absolute top-1/2 right-2 flex -translate-y-1/2 gap-0.5">
+              {toggleBtn(matchCase, setMatchCase, 'Match case', CaseSensitive)}
+              {toggleBtn(wholeWord, setWholeWord, 'Match whole word', WholeWord)}
+              {toggleBtn(regex, setRegex, 'Use regular expression', Regex)}
+            </span>
           </div>
-          <AnimatePresence initial={false}>
-            {showReplace && (
-              <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} className="overflow-hidden">
-                <div className="flex items-center rounded-md border border-line bg-canvas/60 pr-1 focus-within:border-accent">
-                  <Replace className="ml-2 h-3.5 w-3.5 text-muted" />
+          {showReplace && (
+                <div className="relative">
+                  <Replace className="pointer-events-none absolute top-1/2 left-4 h-4 w-4 -translate-y-1/2 text-muted" />
                   <input
                     value={replace}
                     onChange={(e) => setReplace(e.target.value)}
                     placeholder="Replace"
                     aria-label="Replace"
-                    className="h-7 min-w-0 flex-1 bg-transparent px-2 text-[13px] text-fg outline-none placeholder:text-muted"
+                    className="pr-11! pl-10!"
                   />
-                  <IconButton label="Replace All" disabled={!total} onClick={replaceAll}>
+                  <IconButton label="Replace all" disabled={!total} onClick={replaceAll} className="absolute! top-1/2 right-2 -translate-y-1/2">
                     <ReplaceAll className="h-4 w-4" />
                   </IconButton>
                 </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+          )}
         </div>
       </div>
 
-      {typeof re === 'string' && re && <p className="mx-3 mb-2 rounded border border-danger/50 bg-danger/10 px-2 py-1 text-[11.5px] text-danger">{re}</p>}
+      {typeof re === 'string' && re && <p role="alert" className="error-text mx-5 mb-2">{re}</p>}
       {deferred && re instanceof RegExp && (
-        <p className="px-4 pb-1.5 text-[11.5px] text-muted">
+        <p className="hint px-5 pb-2">
           {total === 0 ? 'No results found.' : `${total}${total >= MAX_RESULTS ? '+' : ''} results in ${results.length} file${results.length === 1 ? '' : 's'}`}
         </p>
       )}
@@ -153,22 +148,20 @@ export function SearchView() {
         {results.map(({ path, hits }) => (
           <div key={path}>
             <button
-              className="group flex h-[22px] w-full items-center gap-1 pr-2 pl-2 text-left text-[13px] hover:bg-hover"
+              className="row group w-[calc(100%-16px)]! text-left"
               onClick={() => setCollapsed((c) => ({ ...c, [path]: !c[path] }))}
             >
-              <motion.span animate={{ rotate: collapsed[path] ? 0 : 90 }} className="flex">
-                <ChevronRight className="h-3.5 w-3.5 text-muted" />
-              </motion.span>
+              <ChevronRight className={`h-3.5 w-3.5 shrink-0 text-muted ${collapsed[path] ? '' : 'rotate-90'}`} />
               <FileIcon path={path} />
-              <span className="ml-1 truncate text-fg">{basename(path)}</span>
-              <span className="truncate text-[11px] text-muted">{dirname(path)}</span>
+              <span className="ml-1 truncate text-ink">{basename(path)}</span>
+              <span className="truncate text-[length:var(--t-xs)] text-muted">{dirname(path)}</span>
               <span className="flex-1" />
-              <span className="rounded-full bg-surface-2 px-1.5 text-[10px] text-muted">{hits.length}</span>
+              <span className="num rounded-full bg-fill px-1.5 text-[11px] text-muted">{hits.length}</span>
               {showReplace && (
                 <span
                   role="button"
                   title="Replace in file"
-                  className="hidden rounded p-0.5 text-muted group-hover:inline-flex hover:text-fg"
+                  className="icon-btn hidden! h-6! w-6! group-hover:grid! group-focus-within:grid!"
                   onClick={(e) => {
                     e.stopPropagation();
                     replaceIn(path);
@@ -184,15 +177,15 @@ export function SearchView() {
                 return (
                   <button
                     key={i}
-                    className="flex h-[22px] w-full items-center truncate pr-2 pl-10 text-left font-mono text-[12px] text-fg/80 hover:bg-hover"
+                    className="row w-[calc(100%-16px)]! truncate pl-10! text-left font-mono text-[length:var(--t-sm)]!"
                     onClick={() => void useStore.getState().openAt(path, h.line, h.col)}
                     title={`${path}:${h.line}:${h.col}`}
                   >
                     <span className="truncate">
                       {lead > 0 && '…'}
                       {h.text.slice(lead, h.start).trimStart()}
-                      <mark className={`rounded-sm px-px text-fg ${showReplace && replace ? 'bg-danger/30 line-through' : 'bg-accent/30'}`}>{h.text.slice(h.start, h.end)}</mark>
-                      {showReplace && replace && <mark className="rounded-sm bg-success/30 px-px text-fg">{replace}</mark>}
+                      <mark className={`rounded-sm px-px text-ink ${showReplace && replace ? 'bg-[var(--diff-removed)] line-through' : 'bg-spark-tint'}`}>{h.text.slice(h.start, h.end)}</mark>
+                      {showReplace && replace && <mark className="rounded-sm bg-[var(--diff-added)] px-px text-ink">{replace}</mark>}
                       {h.text.slice(h.end, h.end + 80)}
                     </span>
                   </button>

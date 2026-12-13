@@ -39,13 +39,14 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run preview`.
 
 ## Features
 
-- **Workbench:** Activity Bar, collapsible and resizable sidebar (Explorer, Search, Source Control, Extensions, Theme & Flair), split editor groups (right or down), bottom panel (Terminal, Problems, Output), and a status bar showing line/column, encoding, language and theme.
+- **Workbench:** a title bar with search and a light/dark switch, a rail of views, a resizable sidebar (Explorer, Search, Source control, Extensions, Appearance), split editor groups (right or down), a bottom panel (Terminal, Problems, Output) and a status bar. On phones the sidebar opens over the editor.
 - **Files:** a sample workspace kept in IndexedDB that works on first load, plus **Open Folder** for real local directories (File System Access API, Chrome/Edge). Create, rename, delete and save (`Ctrl/Cmd+S`).
 - **Monaco:** bundled locally (no CDN). Cross-file TypeScript/JavaScript IntelliSense, live Problems, bracket pair colorization, minimap, sticky scroll, breadcrumbs, dirty-file dots and a side-by-side or inline diff view.
 - **Source Control:** an in-browser baseline. Edits show up as changes, diffs open in the editor, and you can discard changes or commit a new baseline.
 - **Command palette:** `Ctrl/Cmd+Shift+P` for commands, `Ctrl/Cmd+P` for fuzzy file search, `:` to go to a line.
-- **Theme & Flair:** five presets (Moon Dark, Cyberpunk Neon, Glassmorphic Midnight, Warm Paper, High-Contrast Obsidian). Each one restyles the UI's CSS variables, Monaco's token colors and the terminal together. There are also live controls for glass panels (blur and opacity), ambient glow, editor font and ligatures, smooth caret, cursor trail and animation speed.
-- **Motion:** spring animations (`stiffness: 400, damping: 32`, scaled by the speed slider) for the sidebar, panel drawer, modals and toasts. Tab underlines, the Activity Bar indicator and the panel tabs slide using `layoutId`.
+- **Look:** the Nightshade design system (`docs/design-system.md`): soft neomorphic panes on a lavender-grey page, plum and gold accents, rounded corners. Light and dark modes follow your device unless you pick one. The editor's syntax colours and the terminal's colours are worked out from the same tokens and checked for contrast, so they change with the mode.
+- **Appearance:** colour mode (system, light, dark), editor font, text size, ligatures (off by default) and the editor options. Also `theme light|dark|system` in the simulated shell.
+- **Motion:** short fades and colour changes only (160 ms), and none when your device asks for reduced motion. The caret and scrolling are never animated.
 
 ## Keybindings
 
@@ -60,8 +61,9 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run preview`.
 | `Alt+N` | New file |
 | `Alt+W` | Close editor |
 | `Alt+[` / `Alt+]` | Previous / next editor |
-| `Ctrl/Cmd+Shift+E/F/G/X` | Explorer / Search / Source Control / Extensions |
+| `Ctrl/Cmd+Shift+E/F/G/X` | Explorer / Search / Source control / Extensions |
 | `Ctrl/Cmd+Shift+M` | Problems |
+| `Ctrl/Cmd+,` | Appearance settings |
 | `Shift+Alt+F` | Format document |
 
 ## Project layout
@@ -69,16 +71,16 @@ Other scripts: `npm run typecheck`, `npm run build`, `npm run preview`.
 ```
 server/index.ts          Express + ws + node-pty terminal bridge
 src/
-  store/                 Zustand slices: fs, editor groups, layout, flair, notifications
+  store/                 Zustand slices: fs, editor groups, layout, editor settings, notifications
   fs/                    Memory/IndexedDB provider, File System Access provider, sample workspace
   monaco/                Local Monaco + workers, TS config, model sync, problems, editor registry
-  themes/                Presets (UI + Monaco + terminal colors) and the live theme applier
+  themes/                Light/dark mode, colour maths, Monaco and terminal themes built from the tokens
   commands/              Command registry and global keybindings
   terminal/              WebSocket client, readline-style line editor, simulated shell
   components/
-    workbench/           Activity Bar, Sidebar, Status Bar, ambient glow, toasts
-    editor/              Split groups, tabs, breadcrumbs, code editor, diff view, caret trail
-    views/               Explorer, Search, Source Control, Extensions, Theme & Flair
+    workbench/           Title bar, view rail, sidebar, status bar, toasts
+    editor/              Split groups, tabs, breadcrumbs, code editor, diff view
+    views/               Explorer, Search, Source control, Extensions, Appearance
     panel/               Bottom panel, terminal, problems, output
     palette/             cmdk command palette
 ```

@@ -2,30 +2,30 @@ import Editor, { type OnMount } from '@monaco-editor/react';
 import type { editor } from 'monaco-editor';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '../../store';
-import { useTheme } from '../../hooks';
 import { uriFor } from '../../monaco/models';
 import { languageForPath } from '../../monaco/languages';
 import { registerEditor } from '../../monaco/editorRegistry';
 import { FONT_CHOICES } from '../../store/flairSlice';
-import { CaretTrail } from './CaretTrail';
+import { MONACO_THEME } from '../../themes/editorTheme';
 
-/** Monaco options derived from Flair / editor preferences. */
+/** Monaco options from the editor settings. */
 export function useEditorOptions(): editor.IStandaloneEditorConstructionOptions {
   const f = useStore((s) => s.flair);
   return useMemo(
     () => ({
       fontFamily: FONT_CHOICES.find((x) => x.id === f.fontId)?.stack,
       fontSize: f.fontSize,
-      lineHeight: Math.round(f.fontSize * 1.6),
+      lineHeight: Math.round(f.fontSize * 1.55),
       fontLigatures: f.ligatures,
       minimap: { enabled: f.minimap, renderCharacters: false, scale: 1 },
       wordWrap: f.wordWrap ? 'on' : 'off',
       bracketPairColorization: { enabled: f.bracketColors, independentColorPoolPerBracketType: true },
       guides: { bracketPairs: f.bracketColors ? 'active' : false, indentation: true },
       stickyScroll: { enabled: f.stickyScroll },
-      cursorSmoothCaretAnimation: f.smoothCaret ? 'on' : 'off',
-      cursorBlinking: f.smoothCaret ? 'smooth' : 'blink',
-      smoothScrolling: f.animSpeed > 0,
+      // Never animate the caret position or scrolling while typing (foundations 3.11).
+      cursorSmoothCaretAnimation: 'off',
+      cursorBlinking: 'blink',
+      smoothScrolling: false,
       cursorWidth: 2,
       tabSize: 2,
       automaticLayout: true,
@@ -42,8 +42,6 @@ export function useEditorOptions(): editor.IStandaloneEditorConstructionOptions 
 
 export function CodeEditor({ groupId, path }: { groupId: string; path: string }) {
   const options = useEditorOptions();
-  const theme = useTheme();
-  const caretTrail = useStore((s) => s.flair.caretTrail);
   const revealRequest = useStore((s) => s.revealRequest);
   const [ed, setEd] = useState<editor.IStandaloneCodeEditor | null>(null);
   const pathRef = useRef(path);
@@ -95,14 +93,13 @@ export function CodeEditor({ groupId, path }: { groupId: string; path: string })
         path={uri}
         defaultLanguage={languageForPath(path)}
         defaultValue={useStore.getState().entries[path]?.content ?? ''}
-        theme={theme.monacoThemeName}
+        theme={MONACO_THEME}
         options={options}
         onMount={onMount}
         keepCurrentModel
         saveViewState
-        loading={<div className="p-4 text-xs text-muted">Loading editor…</div>}
+        loading={<div className="p-4 text-xs text-muted">Loading the editor…</div>}
       />
-      {caretTrail && ed && <CaretTrail editor={ed} />}
     </div>
   );
 }

@@ -367,8 +367,69 @@
 
   .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
 
+  /* Workbench chrome */
+  .titlebar { display: flex; align-items: center; gap: var(--s3); height: 48px; padding: 0 var(--s3) 0 var(--s4); flex: none;
+    background: var(--nav-bg); color: var(--nav-ink); }
+  .titlebar :focus-visible { outline-color: var(--nav-ink); }
+  .brand { font: 400 1.375rem/1 var(--font-display); letter-spacing: -.01em; color: var(--nav-ink); white-space: nowrap; }
+  .nav-icon { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: transparent; color: var(--nav-ink); cursor: pointer; }
+  .nav-icon:hover { background: color-mix(in srgb, var(--nav-ink) 12%, transparent); }
+  .nav-search { display: flex; align-items: center; gap: var(--s2); height: 32px; min-width: 0; width: min(420px, 100%); padding: 0 var(--s2) 0 var(--s3);
+    border: 0; border-radius: var(--r-pill); background: color-mix(in srgb, var(--nav-ink) 12%, transparent); color: var(--nav-muted);
+    font: 400 var(--t-ui)/1 var(--font); cursor: pointer; }
+  .nav-search:hover { background: color-mix(in srgb, var(--nav-ink) 18%, transparent); color: var(--nav-ink); }
+  .nav-search kbd { background: transparent; color: inherit; border-color: color-mix(in srgb, var(--nav-ink) 30%, transparent); box-shadow: none; }
+
+  /* Raised panes on the page */
+  .pane { background: var(--surface); border: 1px solid var(--nm-border); border-radius: var(--r-lg); box-shadow: var(--raise-md); overflow: hidden; }
+
+  /* Round icon buttons in panes */
+  .icon-btn { flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted); cursor: pointer; }
+  .icon-btn:hover { color: var(--ink); background: var(--nm-ctrl); box-shadow: var(--raise-xs); }
+  .icon-btn:active { background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  .icon-btn:disabled { opacity: .45; cursor: not-allowed; box-shadow: none; background: transparent; }
+
+  /* Activity rail: round buttons on the page */
+  .rail-btn { position: relative; width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted); cursor: pointer; }
+  .rail-btn:hover { color: var(--ink); background: var(--nm-ctrl); box-shadow: var(--raise-xs); }
+  .rail-btn[aria-pressed="true"] { color: var(--accent); background: var(--surface); box-shadow: var(--raise-sm); }
+
+  /* Segmented tabs (role="tab" with aria-selected) */
+  .segmented [role="tab"][aria-selected="true"] { background: var(--raised); color: var(--ink); box-shadow: var(--raise-xs); }
+  .segmented.compact button { height: 28px; padding: 0 14px; font-size: var(--t-sm); }
+
+  /* Editor tabs: pills */
+  .ed-tab { display: flex; align-items: center; gap: var(--s2); height: var(--tab-h); flex: none; max-width: 220px; padding: 0 var(--s1) 0 var(--s3);
+    border-radius: var(--r-pill); color: var(--muted); font-size: var(--t-ui); cursor: pointer; user-select: none; }
+  .ed-tab:hover { color: var(--ink); background: var(--fill); }
+  .ed-tab[aria-selected="true"] { color: var(--ink); background: var(--raised); box-shadow: var(--raise-xs); }
+
+  /* Tree rows */
+  .row { display: flex; align-items: center; gap: 6px; height: 28px; margin: 0 var(--s2); padding-right: var(--s2); border-radius: var(--r-pill);
+    color: var(--narration); font-size: var(--t-ui); cursor: pointer; user-select: none; }
+  .row:hover { background: var(--fill); color: var(--ink); }
+  .row[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
+
+  /* Switch */
+  .switch { position: relative; flex: none; width: 44px; height: 26px; border: 0; border-radius: var(--r-pill); cursor: pointer;
+    background: var(--nm-concave); box-shadow: var(--recess-sm); }
+  .switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%;
+    background: var(--raised); box-shadow: var(--raise-xs); transition: transform var(--dur) var(--ease); }
+  .switch[aria-checked="true"] { background: var(--accent); box-shadow: none; }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); }
+
+  /* Resize handle sitting in the gap between panes */
+  .gutter { flex: none; width: 8px; margin: 0 -4px; position: relative; z-index: 5; cursor: col-resize; border-radius: var(--r-pill); }
+  .gutter::after { content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 40px; translate: -50% -50%; border-radius: var(--r-pill); background: transparent; }
+  .gutter:hover::after, .gutter:focus-visible::after, .gutter[data-dragging]::after { background: var(--line-strong); }
+
   @media (pointer: coarse) {
     .btn, .btn-sm, .chip, .segmented button, .check { min-height: 44px; }
+    .icon-btn, .nav-icon { width: 44px; height: 44px; }
+    .row { height: 40px; }
     .toast .close { width: 44px; height: 44px; }
   }
 }
@@ -388,6 +449,8 @@
 }
 
 .xterm {
-  padding: var(--s1) 0 0 var(--s3);
+  padding: var(--s2) 0 0 var(--s3);
   height: 100%;
 }
+/* Let the recessed frame show around the terminal grid */
+.xterm, .xterm .xterm-viewport { background-color: transparent !important; }

@@ -14,7 +14,7 @@ export function Breadcrumbs({ path, kind }: { path: string; kind: TabKind }) {
   };
 
   return (
-    <nav aria-label="Breadcrumbs" className="flex h-6 shrink-0 items-center gap-0.5 overflow-hidden bg-canvas/50 px-3 text-[12px] text-muted">
+    <nav aria-label="Breadcrumbs" className="flex h-7 shrink-0 items-center gap-0.5 overflow-hidden px-4 text-[length:var(--t-sm)] text-muted">
       {parts.map((p, i) => {
         const last = i === parts.length - 1;
         return (
@@ -23,7 +23,7 @@ export function Breadcrumbs({ path, kind }: { path: string; kind: TabKind }) {
             <button
               type="button"
               onClick={() => reveal(i)}
-              className={`flex shrink-0 items-center gap-1 rounded px-1 hover:bg-hover hover:text-fg ${last ? 'text-fg/90' : ''}`}
+              className={`flex shrink-0 items-center gap-1 rounded-[var(--r-pill)] px-1.5 hover:bg-fill hover:text-ink ${last ? 'text-narration' : ''}`}
             >
               {last ? <FileIcon path={path} className="h-3.5 w-3.5" /> : <FolderIcon open className="h-3.5 w-3.5" />}
               {p}
@@ -31,7 +31,7 @@ export function Breadcrumbs({ path, kind }: { path: string; kind: TabKind }) {
           </Fragment>
         );
       })}
-      {kind === 'diff' && <span className="ml-2 rounded bg-warning/15 px-1.5 text-[10.5px] text-warning">Last commit ↔ Working tree</span>}
+      {kind === 'diff' && <span className="spark-pill ml-2 shrink-0 py-0! text-[length:var(--t-xs)]!">Last commit ↔ your changes</span>}
     </nav>
   );
 }

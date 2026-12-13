@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 import { createFsSlice, type FsSlice } from './fsSlice';
 import { createEditorSlice, type EditorSlice } from './editorSlice';
 import { createLayoutSlice, type LayoutSlice } from './layoutSlice';
-import { createFlairSlice, DEFAULT_FLAIR, type FlairSlice } from './flairSlice';
+import { cleanFlair, createFlairSlice, type FlairSlice } from './flairSlice';
 import { createNotifySlice, type NotifySlice } from './notifySlice';
 
 export type AppState = FsSlice & EditorSlice & LayoutSlice & FlairSlice & NotifySlice;
@@ -19,13 +19,18 @@ export const useStore = create<AppState>()(
     }),
     {
       name: 'mooncode:ui',
-      version: 2,
+      version: 3,
       storage: createJSONStorage(() => localStorage),
-      // v2: Nightshade makes Courier Prime the code font; move the old default over once.
       migrate: (persisted, version) => {
-        const p = (persisted ?? {}) as Partial<AppState>;
+        const p = (persisted ?? {}) as Omit<Partial<AppState>, 'activeView'> & { activeView?: string };
+        // v2: Nightshade makes Courier Prime the code font; move the old default over once.
         if (version < 2 && p.flair?.fontId === 'jetbrains') p.flair = { ...p.flair, fontId: 'courier' };
-        return p as AppState;
+        // v3: ligatures are off by default, and "Theme & Flair" became "Appearance".
+        if (version < 3) {
+          if (p.flair) p.flair = { ...p.flair, ligatures: false };
+          if (p.activeView === 'flair') p.activeView = 'appearance';
+        }
+        return p as unknown as AppState;
       },
       // Only UI preferences and open tabs persist; file contents live in the FS provider.
       partialize: (s) => ({
@@ -52,7 +57,7 @@ export const useStore = create<AppState>()(
           ...p,
           // Keep the sample workspace identity so its open tabs are restored after mount.
           workspace: fromLocal ? null : (p.workspace ?? null),
-          flair: { ...DEFAULT_FLAIR, ...p.flair },
+          flair: cleanFlair(p.flair),
           ...(fromLocal ? { groups: current.groups, activeGroupId: current.activeGroupId, expanded: current.expanded } : {}),
         };
       },

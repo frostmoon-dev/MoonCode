@@ -1,6 +1,5 @@
-import { motion } from 'motion/react';
 import { ChevronDown, ListX, RefreshCw, Trash2 } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, type KeyboardEvent } from 'react';
 import { useStore, type PanelTab } from '../../store';
 import { IconButton } from '../ui/IconButton';
 import { TerminalPanel } from './TerminalPanel';
@@ -14,7 +13,9 @@ const TABS: { id: PanelTab; label: string }[] = [
   { id: 'terminal', label: 'Terminal' },
 ];
 
-/** Bottom drawer. Stays mounted while hidden so the terminal session survives. */
+const STEP = 24;
+
+/** Bottom panel. Stays mounted while hidden so the terminal session survives. */
 export function BottomPanel() {
   const visible = useStore((s) => s.panelVisible);
   const tab = useStore((s) => s.panelTab);
@@ -24,19 +25,35 @@ export function BottomPanel() {
   const [dragging, setDragging] = useState(false);
   const start = useRef({ y: 0, h: 0 });
 
+  const onSeparatorKey = (e: KeyboardEvent) => {
+    if (e.key === 'ArrowUp') setPanelHeight(height + STEP);
+    else if (e.key === 'ArrowDown') setPanelHeight(height - STEP);
+    else return;
+    e.preventDefault();
+  };
+
+  // Tablist keys: left and right move between tabs.
+  const onTabKey = (e: KeyboardEvent<HTMLDivElement>) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    e.preventDefault();
+    const i = TABS.findIndex((t) => t.id === tab);
+    const next = TABS[(i + d + TABS.length) % TABS.length].id;
+    showPanel(next);
+    (e.currentTarget.querySelector(`#panel-tab-${next}`) as HTMLElement | null)?.focus();
+  };
+
   return (
-    <motion.div
-      className="glass relative shrink-0 overflow-hidden border-t border-line bg-surface"
-      initial={false}
-      animate={{ height: visible ? height : 0 }}
-      transition={dragging ? { duration: 0 } : undefined}
-      aria-hidden={!visible}
-    >
+    <>
       <div
         role="separator"
+        tabIndex={visible ? 0 : -1}
+        hidden={!visible}
         aria-orientation="horizontal"
         aria-label="Resize panel"
-        className={`absolute inset-x-0 top-0 z-10 h-1 cursor-row-resize transition-colors hover:bg-accent/60 ${dragging ? 'bg-accent' : ''}`}
+        aria-valuenow={height}
+        data-dragging={dragging || undefined}
+        className="gutter -my-2 h-2 w-auto! cursor-row-resize! after:h-1! after:w-10!"
         onPointerDown={(e) => {
           e.preventDefault();
           start.current = { y: e.clientY, h: height };
@@ -45,45 +62,49 @@ export function BottomPanel() {
         }}
         onPointerMove={(e) => dragging && setPanelHeight(start.current.h - (e.clientY - start.current.y))}
         onPointerUp={() => setDragging(false)}
+        onKeyDown={onSeparatorKey}
       />
-      <div className="flex flex-col" style={{ height }}>
-        <div className="flex h-9 shrink-0 items-center gap-1 px-3">
-          <div role="tablist" className="flex h-full items-stretch gap-3">
+      <section aria-label="Panel" hidden={!visible} className="pane flex shrink-0 flex-col" style={{ height }}>
+        <div className="flex h-12 shrink-0 items-center gap-1 pr-2 pl-3">
+          <div role="tablist" aria-label="Panel views" className="segmented compact" onKeyDown={onTabKey}>
             {TABS.map((t) => (
               <button
                 key={t.id}
+                id={`panel-tab-${t.id}`}
+                type="button"
                 role="tab"
                 aria-selected={tab === t.id}
+                aria-controls="panel-body"
+                tabIndex={tab === t.id ? 0 : -1}
                 onClick={() => showPanel(t.id)}
-                className={`relative flex items-center gap-1.5 px-0.5 text-[11px] font-medium tracking-wide uppercase transition-colors ${tab === t.id ? 'text-fg' : 'text-muted hover:text-fg'}`}
+                className="flex items-center gap-1.5"
               >
                 {t.label}
-                {t.id === 'problems' && problems > 0 && <span className="rounded-full bg-accent/20 px-1.5 text-[10px] text-accent">{problems}</span>}
-                {tab === t.id && <motion.span layoutId="panel-tab-underline" className="absolute inset-x-0 bottom-1.5 h-px bg-accent" />}
+                {t.id === 'problems' && problems > 0 && <span className="num rounded-full bg-accent-soft px-1.5 text-[11px] text-accent">{problems}</span>}
               </button>
             ))}
           </div>
           <div className="flex-1" />
           {tab === 'terminal' && (
             <>
-              <IconButton label="Reconnect to Local Shell" onClick={() => terminalBridge.reconnect()}>
-                <RefreshCw className="h-3.5 w-3.5" />
+              <IconButton label="Reconnect to the local shell" onClick={() => terminalBridge.reconnect()}>
+                <RefreshCw className="h-4 w-4" />
               </IconButton>
-              <IconButton label="Clear Terminal" onClick={() => terminalBridge.clear()}>
-                <Trash2 className="h-3.5 w-3.5" />
+              <IconButton label="Clear terminal" onClick={() => terminalBridge.clear()}>
+                <Trash2 className="h-4 w-4" />
               </IconButton>
             </>
           )}
           {tab === 'output' && (
-            <IconButton label="Clear Output" onClick={clearOutput}>
+            <IconButton label="Clear output" onClick={clearOutput}>
               <ListX className="h-4 w-4" />
             </IconButton>
           )}
-          <IconButton label="Hide Panel" onClick={() => togglePanel()}>
+          <IconButton label="Hide panel" onClick={() => togglePanel()}>
             <ChevronDown className="h-4 w-4" />
           </IconButton>
         </div>
-        <div className="relative min-h-0 flex-1">
+        <div id="panel-body" role="tabpanel" aria-labelledby={`panel-tab-${tab}`} className="relative mx-2 mb-2 min-h-0 flex-1 overflow-hidden rounded-[var(--r-md)] bg-nm-concave recess">
           <div className={`absolute inset-0 ${tab === 'terminal' ? '' : 'invisible'}`}>
             <TerminalPanel visible={visible && tab === 'terminal'} />
           </div>
@@ -98,7 +119,7 @@ export function BottomPanel() {
             </div>
           )}
         </div>
-      </div>
-    </motion.div>
+      </section>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 import type { Terminal } from '@xterm/xterm';
 import { useStore } from '../store';
-import { THEMES } from '../themes/presets';
+import { setThemePref, useThemeMode, type ThemePref } from '../themes/mode';
 import { basename, dirname, isInside, join, normalize } from '../lib/path';
 import { LineEditor } from './lineEditor';
 
@@ -24,7 +24,7 @@ const HELP = `${C.bold}MoonCode simulated shell${C.reset} ${C.dim}(start the loc
   ${C.cyan}touch${C.reset} <file>       create a file           ${C.cyan}mkdir${C.reset} <dir>      create a folder
   ${C.cyan}rm${C.reset} [-r] <path>     delete                  ${C.cyan}mv${C.reset} <from> <name> rename
   ${C.cyan}echo${C.reset} text [> file] print or write a file   ${C.cyan}grep${C.reset} <text> [path] search files
-  ${C.cyan}theme${C.reset} [id]         list or switch themes   ${C.cyan}clear${C.reset}, ${C.cyan}date${C.reset}, ${C.cyan}whoami${C.reset}, ${C.cyan}help${C.reset}
+  ${C.cyan}theme${C.reset} [mode]       light, dark or system   ${C.cyan}clear${C.reset}, ${C.cyan}date${C.reset}, ${C.cyan}whoami${C.reset}, ${C.cyan}help${C.reset}
 `;
 
 /** Splits a command line into words, honouring single and double quotes. */
@@ -248,14 +248,15 @@ export class SimulatedShell {
         return;
       }
       case 'theme': {
+        const modes: ThemePref[] = ['system', 'light', 'dark'];
         if (!args[0]) {
-          const cur = this.st.flair.themeId;
-          return this.out(THEMES.map((t) => `${t.id === cur ? C.green + '● ' : '  '}${t.id}${C.reset}  ${C.dim}${t.name}${C.reset}`).join('\n'));
+          const { pref, mode } = useThemeMode.getState();
+          return this.out(modes.map((m) => `${m === pref ? C.green + '● ' : '  '}${m}${C.reset}`).join('\n') + `\n${C.dim}Showing ${mode} mode${C.reset}`);
         }
-        const t = THEMES.find((x) => x.id === args[0] || x.name.toLowerCase() === args.join(' ').toLowerCase());
-        if (!t) return this.err(`theme: unknown theme '${args[0]}'`);
-        this.st.applyThemePreset(t.id);
-        return this.out(`${C.green}Switched to ${t.name}${C.reset}`);
+        const want = args[0].toLowerCase() as ThemePref;
+        if (!modes.includes(want)) return this.err(`theme: use light, dark or system (got '${args[0]}')`);
+        setThemePref(want);
+        return this.out(`${C.green}Theme set to ${want}${C.reset}`);
       }
       case 'exit':
         return this.out(`${C.dim}There is nowhere to go; the moon is home.${C.reset}`);

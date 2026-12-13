@@ -30,7 +30,7 @@ function Highlight({ text, indices, offset = 0 }: { text: string; indices: numbe
 }
 
 const ITEM =
-  'flex cursor-pointer items-center gap-2.5 rounded-md px-2.5 py-1.5 text-[13px] text-fg/90 data-[selected=true]:bg-accent/15 data-[selected=true]:text-fg';
+  'flex min-h-9 cursor-pointer items-center gap-2.5 rounded-[var(--r-pill)] px-3 text-[length:var(--t-ui)] text-narration data-[selected=true]:bg-accent-soft data-[selected=true]:text-ink';
 
 export function CommandPalette() {
   const palette = useStore((s) => s.palette);
@@ -85,18 +85,15 @@ export function CommandPalette() {
     <AnimatePresence>
       {palette.open && (
         <motion.div
-          className="fixed inset-0 z-40 flex justify-center bg-black/25 pt-[10vh]"
+          className="fixed inset-0 z-40 flex justify-center bg-[var(--scrim)] px-4 pt-[10vh]"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onMouseDown={close}
         >
           <motion.div
-            initial={{ opacity: 0, y: -16, scale: 0.97 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -10, scale: 0.98 }}
             onMouseDown={(e) => e.stopPropagation()}
-            className="h-fit w-[min(640px,92vw)]"
+            className="h-fit w-[min(640px,100%)]"
           >
             <Command
               label="Command Palette"
@@ -108,19 +105,23 @@ export function CommandPalette() {
                   close();
                 }
               }}
-              className="glass overflow-hidden rounded-xl border border-line bg-elevated shadow-[0_24px_80px_-12px_rgba(0,0,0,0.6)]"
+              className="overflow-hidden rounded-[var(--r-lg)] border border-nm-border bg-surface raise-lg"
             >
-              <div className="flex items-center gap-2 border-b border-line px-3">
-                {mode === 'commands' ? <ChevronRight className="h-4 w-4 text-accent" /> : mode === 'line' ? <Hash className="h-4 w-4 text-accent" /> : null}
+              <div className="relative p-3 pb-2">
+                {mode !== 'files' && (
+                  <span className="pointer-events-none absolute top-1/2 left-7 -translate-y-1/2 pt-0.5 text-accent">
+                    {mode === 'commands' ? <ChevronRight className="h-4 w-4" /> : <Hash className="h-4 w-4" />}
+                  </span>
+                )}
                 <Command.Input
                   autoFocus
                   value={query}
                   onValueChange={setQuery}
-                  placeholder="Search files by name (type > for commands, : to go to a line)"
-                  className="h-11 flex-1 bg-transparent text-[14px] text-fg outline-none placeholder:text-muted"
+                  placeholder="Search files by name (type > for commands, : for a line)"
+                  className={mode !== 'files' ? 'pl-10!' : ''}
                 />
               </div>
-              <Command.List className="max-h-[min(420px,60vh)] overflow-auto p-1.5">
+              <Command.List className="max-h-[min(420px,60vh)] overflow-auto px-2 pb-2">
                 {mode === 'line' ? (
                   <Command.Item
                     value="goto-line"
@@ -142,7 +143,7 @@ export function CommandPalette() {
                     {!activeEditor() && <span className="text-muted"> (no active editor)</span>}
                   </Command.Item>
                 ) : (
-                  <Command.Empty className="px-3 py-6 text-center text-[12.5px] text-muted">No matching {mode === 'commands' ? 'commands' : 'files'}.</Command.Empty>
+                  <Command.Empty className="hint px-3 py-6 text-center">No matching {mode === 'commands' ? 'commands' : 'files'}.</Command.Empty>
                 )}
 
                 {mode === 'commands' &&
@@ -166,16 +167,16 @@ export function CommandPalette() {
                         <span className="truncate">
                           <Highlight text={name} indices={m!.indices} offset={nameStart} />
                         </span>
-                        <span className="truncate text-[11.5px] text-muted">
+                        <span className="truncate text-[length:var(--t-sm)] text-muted">
                           <Highlight text={dir} indices={m!.indices.filter((i) => i < nameStart)} />
                         </span>
                         <span className="flex-1" />
-                        {open && <span className="text-[10.5px] text-muted">open</span>}
+                        {open && <span className="text-[length:var(--t-xs)] text-muted">open</span>}
                       </Command.Item>
                     );
                   })}
               </Command.List>
-              <div className="flex items-center gap-3 border-t border-line px-3 py-1.5 text-[11px] text-muted">
+              <div className="flex items-center gap-3 border-t border-line-quiet px-5 py-2.5 text-[length:var(--t-xs)] text-muted max-[600px]:hidden">
                 <span className="flex items-center gap-1">
                   <CornerDownLeft className="h-3 w-3" /> select
                 </span>

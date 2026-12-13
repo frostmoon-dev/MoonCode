@@ -4,22 +4,12 @@ import { FitAddon } from '@xterm/addon-fit';
 import { WebglAddon } from '@xterm/addon-webgl';
 import '@xterm/xterm/css/xterm.css';
 import { useStore } from '../../store';
-import { useTheme } from '../../hooks';
-import { getTheme } from '../../themes/presets';
+import { useTerminalTheme } from '../../themes/editorTheme';
 import { FONT_CHOICES } from '../../store/flairSlice';
 import { connectPty, type PtyConnection } from '../../terminal/ptyClient';
 import { SimulatedShell } from '../../terminal/simulatedShell';
 import { LineEditor } from '../../terminal/lineEditor';
 import { terminalBridge } from '../../terminal/bridge';
-
-/**
- * Solid background unless glass mode is on: WebGL glyphs drawn on a
- * transparent canvas lose contrast, especially on light themes.
- */
-function terminalTheme(themeId: string, glass: boolean) {
-  const t = getTheme(themeId);
-  return { ...t.terminal, background: glass ? '#00000000' : t.ui.surface };
-}
 
 /**
  * xterm.js terminal. Connects to the local node-pty bridge when it is running
@@ -30,10 +20,9 @@ export function TerminalPanel({ visible }: { visible: boolean }) {
   const termRef = useRef<Terminal | null>(null);
   const fitRef = useRef<FitAddon | null>(null);
   const connRef = useRef<PtyConnection | null>(null);
-  const theme = useTheme();
+  const theme = useTerminalTheme((s) => s.theme);
   const fontId = useStore((s) => s.flair.fontId);
   const fontSize = useStore((s) => s.flair.fontSize);
-  const glass = useStore((s) => s.flair.glass);
 
   useEffect(() => {
     const host = hostRef.current;
@@ -46,10 +35,9 @@ export function TerminalPanel({ visible }: { visible: boolean }) {
       lineHeight: 1.25,
       cursorBlink: true,
       cursorStyle: 'bar',
-      allowTransparency: true,
       allowProposedApi: true,
       scrollback: 5000,
-      theme: terminalTheme(flair.themeId, flair.glass),
+      theme: useTerminalTheme.getState().theme,
     });
     const fit = new FitAddon();
     term.loadAddon(fit);
@@ -165,7 +153,7 @@ export function TerminalPanel({ visible }: { visible: boolean }) {
   useEffect(() => {
     const term = termRef.current;
     if (!term) return;
-    term.options.theme = terminalTheme(theme.id, glass);
+    term.options.theme = theme;
     term.options.fontFamily = FONT_CHOICES.find((f) => f.id === fontId)?.stack;
     term.options.fontSize = Math.max(11, fontSize - 1);
     try {
@@ -173,7 +161,7 @@ export function TerminalPanel({ visible }: { visible: boolean }) {
     } catch {
       /* ignore */
     }
-  }, [theme, fontId, fontSize, glass]);
+  }, [theme, fontId, fontSize]);
 
   useEffect(() => {
     if (visible) requestAnimationFrame(() => {

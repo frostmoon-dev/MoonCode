@@ -1,6 +1,5 @@
 import type { StateCreator } from 'zustand';
 import type { AppState } from './index';
-import { DEFAULT_THEME_ID, getTheme } from '../themes/presets';
 
 export const FONT_CHOICES = [
   { id: 'courier', label: 'Courier Prime', stack: "'Courier Prime', ui-monospace, 'SF Mono', Consolas, monospace" },
@@ -14,20 +13,12 @@ export const FONT_CHOICES = [
 
 export type FontId = (typeof FONT_CHOICES)[number]['id'];
 
+/** Editor appearance and behaviour. Interface colours come from the design tokens. */
 export interface FlairSettings {
-  themeId: string;
-  glass: boolean;
-  blur: number;
-  panelOpacity: number;
-  glow: boolean;
-  glowStrength: number;
   fontId: FontId;
   fontSize: number;
   ligatures: boolean;
-  smoothCaret: boolean;
-  caretTrail: boolean;
-  animSpeed: number;
-  // Editor preferences (shown in the Extensions view)
+  // Editor features (shown in the Extensions view)
   minimap: boolean;
   wordWrap: boolean;
   bracketColors: boolean;
@@ -36,18 +27,9 @@ export interface FlairSettings {
 }
 
 export const DEFAULT_FLAIR: FlairSettings = {
-  themeId: DEFAULT_THEME_ID,
-  glass: false,
-  blur: 16,
-  panelOpacity: 0.7,
-  glow: true,
-  glowStrength: 0.3,
   fontId: 'courier',
   fontSize: 13,
-  ligatures: true,
-  smoothCaret: true,
-  caretTrail: false,
-  animSpeed: 1,
+  ligatures: false,
   minimap: true,
   wordWrap: false,
   bracketColors: true,
@@ -55,11 +37,19 @@ export const DEFAULT_FLAIR: FlairSettings = {
   stickyScroll: true,
 };
 
+/** Keeps only known settings, so fields from older versions do not linger. */
+export function cleanFlair(saved: Partial<FlairSettings> | undefined): FlairSettings {
+  const out = { ...DEFAULT_FLAIR };
+  for (const k of Object.keys(DEFAULT_FLAIR) as (keyof FlairSettings)[]) {
+    if (saved && typeof saved[k] === typeof DEFAULT_FLAIR[k]) (out as Record<string, unknown>)[k] = saved[k];
+  }
+  if (!FONT_CHOICES.some((f) => f.id === out.fontId)) out.fontId = DEFAULT_FLAIR.fontId;
+  return out;
+}
+
 export interface FlairSlice {
   flair: FlairSettings;
   setFlair: (patch: Partial<FlairSettings>) => void;
-  /** Switches theme and adopts the preset's suggested glass/glow look. */
-  applyThemePreset: (id: string) => void;
   resetFlair: () => void;
 }
 
@@ -67,10 +57,6 @@ export const createFlairSlice: StateCreator<AppState, [], [], FlairSlice> = (set
   flair: DEFAULT_FLAIR,
   setFlair(patch) {
     set((s) => ({ flair: { ...s.flair, ...patch } }));
-  },
-  applyThemePreset(id) {
-    const t = getTheme(id);
-    set((s) => ({ flair: { ...s.flair, ...t.flair, themeId: t.id } }));
   },
   resetFlair() {
     set({ flair: DEFAULT_FLAIR });

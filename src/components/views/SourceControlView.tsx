@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { Check, GitCompareArrows, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import { useStore } from '../../store';
@@ -9,8 +8,8 @@ import type { Change } from '../../lib/scm';
 import { IconButton } from '../ui/IconButton';
 
 const STATUS = {
-  M: { label: 'Modified', cls: 'text-warning' },
-  A: { label: 'Untracked', cls: 'text-success' },
+  M: { label: 'Modified', cls: 'spark' },
+  A: { label: 'Untracked', cls: 'text-ok' },
   D: { label: 'Deleted', cls: 'text-danger' },
 };
 
@@ -52,7 +51,7 @@ export function SourceControlView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="px-3 pb-3">
+      <div className="px-5 pb-4">
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}
@@ -63,59 +62,45 @@ export function SourceControlView() {
             }
           }}
           rows={2}
-          placeholder="Message (Ctrl+Enter to commit)"
+          placeholder="Commit message (Ctrl+Enter to commit)"
           aria-label="Commit message"
-          className="w-full resize-none rounded-md border border-line bg-canvas/60 px-2 py-1.5 text-[13px] text-fg outline-none placeholder:text-muted focus:border-accent"
+          className="resize-none"
         />
-        <motion.button
-          whileTap={{ scale: 0.97 }}
-          disabled={!changes.length}
-          onClick={commit}
-          className="mt-1.5 flex h-7 w-full items-center justify-center gap-1.5 rounded-md bg-accent text-[12.5px] font-medium text-accent-fg transition hover:brightness-110 disabled:opacity-40"
-        >
-          <Check className="h-3.5 w-3.5" /> Commit
-        </motion.button>
-        <p className="mt-2 text-[11px] leading-snug text-muted">
-          A lightweight, in-browser history: committing snapshots every saved file as the new baseline for diffs.
-        </p>
+        <button type="button" disabled={!changes.length} onClick={commit} className="btn btn-primary mt-3 w-full">
+          <Check className="h-4 w-4" /> Commit
+        </button>
+        <p className="hint mt-3 leading-snug">Committing saves every file as the new starting point for diffs. This history lives in your browser.</p>
       </div>
 
-      <div className="flex h-6 items-center px-3 text-[11px] font-bold tracking-wide text-fg/80 uppercase">
-        Changes
-        <span className="ml-2 rounded-full bg-surface-2 px-1.5 text-[10px] font-normal text-muted">{changes.length}</span>
-      </div>
+      <h3 className="section-label mx-5 mb-2 font-[family-name:var(--font)]!">
+        Changes <span className="num tracking-normal">{changes.length}</span>
+      </h3>
       <ul className="min-h-0 flex-1 overflow-auto pb-4">
-        <AnimatePresence initial={false}>
           {changes.map((c) => (
-            <motion.li
+            <li
               key={c.path}
-              layout
-              initial={{ opacity: 0, x: -10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, height: 0 }}
-              className="group flex h-[22px] cursor-pointer items-center gap-1.5 pr-2 pl-4 text-[13px] hover:bg-hover"
+              className="row group pl-3"
               onClick={() => (c.status === 'D' ? undefined : void st().openFile(c.path, { kind: 'diff' }))}
               title={`${c.path} · ${STATUS[c.status].label}`}
             >
               <FileIcon path={c.path} />
-              <span className={`truncate ${c.status === 'D' ? 'text-muted line-through' : 'text-fg'}`}>{basename(c.path)}</span>
-              <span className="truncate text-[11px] text-muted">{dirname(c.path)}</span>
+              <span className={`truncate ${c.status === 'D' ? 'text-muted line-through' : 'text-ink'}`}>{basename(c.path)}</span>
+              <span className="truncate text-[length:var(--t-xs)] text-muted">{dirname(c.path)}</span>
               <span className="flex-1" />
-              <span className="hidden items-center group-hover:flex" onClick={(e) => e.stopPropagation()}>
+              <span className="hidden items-center group-focus-within:flex group-hover:flex" onClick={(e) => e.stopPropagation()}>
                 {c.status !== 'D' && (
-                  <IconButton label="Open Changes (Diff)" onClick={() => void st().openFile(c.path, { kind: 'diff' })}>
+                  <IconButton label="Open changes (diff)" onClick={() => void st().openFile(c.path, { kind: 'diff' })}>
                     <GitCompareArrows className="h-3.5 w-3.5" />
                   </IconButton>
                 )}
-                <IconButton label="Discard Changes" onClick={() => void discard(c)}>
+                <IconButton label="Discard changes" onClick={() => void discard(c)}>
                   <Undo2 className="h-3.5 w-3.5" />
                 </IconButton>
               </span>
-              <span className={`w-3 text-center font-mono text-[11px] font-semibold ${STATUS[c.status].cls}`}>{c.status === 'A' ? 'U' : c.status}</span>
-            </motion.li>
+              <span className={`num w-3 shrink-0 text-center text-[11px] font-semibold ${STATUS[c.status].cls}`}>{c.status === 'A' ? 'U' : c.status}</span>
+            </li>
           ))}
-        </AnimatePresence>
-        {changes.length === 0 && <li className="px-4 py-2 text-xs text-muted">No changes. Edit a file to see it here.</li>}
+        {changes.length === 0 && <li className="hint px-5 py-2">No changes yet. Edit and save a file to see it here.</li>}
       </ul>
     </div>
   );

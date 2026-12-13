@@ -1,64 +1,56 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { useEffect, useRef } from 'react';
 import { useStore } from '../../store';
 
-/** App-wide confirmation modal driven by `useStore().confirm(...)`. */
+/** App-wide confirmation, driven by `useStore().confirm(...)`. Uses the native modal dialog. */
 export function ConfirmDialog() {
   const dialog = useStore((s) => s.dialog);
   const resolve = useStore((s) => s.resolveDialog);
+  const ref = useRef<HTMLDialogElement>(null);
+  const cancelRef = useRef<HTMLButtonElement>(null);
   const okRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    if (!dialog) return;
-    okRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') resolve(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [dialog, resolve]);
+    const el = ref.current;
+    if (!el) return;
+    if (dialog && !el.open) {
+      el.showModal();
+      // Destructive actions start on Cancel, so Enter never deletes by accident.
+      (dialog.danger ? cancelRef : okRef).current?.focus();
+    } else if (!dialog && el.open) {
+      el.close();
+    }
+  }, [dialog]);
 
   return (
-    <AnimatePresence>
+    <dialog
+      ref={ref}
+      role="alertdialog"
+      aria-labelledby="mc-dialog-title"
+      aria-describedby="mc-dialog-message"
+      onCancel={(e) => {
+        e.preventDefault();
+        resolve(false);
+      }}
+      onMouseDown={(e) => {
+        if (e.target === e.currentTarget) resolve(false);
+      }}
+    >
       {dialog && (
-        <motion.div
-          className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 pt-[18vh]"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onMouseDown={() => resolve(false)}
-        >
-          <motion.div
-            role="alertdialog"
-            aria-modal="true"
-            aria-labelledby="mc-dialog-title"
-            className="glass w-[380px] rounded-xl border border-line bg-elevated p-4 shadow-2xl"
-            initial={{ opacity: 0, y: -12, scale: 0.96 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -8, scale: 0.97 }}
-            onMouseDown={(e) => e.stopPropagation()}
-          >
-            <h2 id="mc-dialog-title" className="text-sm font-semibold text-fg">
-              {dialog.title}
-            </h2>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">{dialog.message}</p>
-            <div className="mt-4 flex justify-end gap-2">
-              <button className="rounded-md px-3 py-1.5 text-xs text-muted hover:bg-hover hover:text-fg" onClick={() => resolve(false)}>
-                Cancel
-              </button>
-              <button
-                ref={okRef}
-                className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-                  dialog.danger ? 'bg-danger text-white' : 'bg-accent text-accent-fg'
-                } hover:brightness-110`}
-                onClick={() => resolve(true)}
-              >
-                {dialog.confirmLabel ?? 'OK'}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
+        <>
+          <h2 id="mc-dialog-title">{dialog.title}</h2>
+          <p id="mc-dialog-message" className="text-narration">
+            {dialog.message}
+          </p>
+          <div className="dialog-actions">
+            <button ref={cancelRef} type="button" className="btn" onClick={() => resolve(false)}>
+              Cancel
+            </button>
+            <button ref={okRef} type="button" className={dialog.danger ? 'btn btn-danger' : 'btn btn-primary'} onClick={() => resolve(true)}>
+              {dialog.confirmLabel ?? 'OK'}
+            </button>
+          </div>
+        </>
       )}
-    </AnimatePresence>
+    </dialog>
   );
 }

@@ -1,27 +1,17 @@
 import { MotionConfig } from 'motion/react';
 import { useEffect } from 'react';
 import { useStore } from './store';
-import { applyTheme } from './themes/applyTheme';
-import { springFor } from './lib/motion';
+import { TRANSITION } from './lib/motion';
 import { useKeybindings } from './commands/useKeybindings';
 import { startModelSync } from './monaco/models';
 import { Workbench } from './components/workbench/Workbench';
 
 export function App() {
-  const animSpeed = useStore((s) => s.flair.animSpeed);
   useKeybindings();
 
   useEffect(() => {
     startModelSync();
     void useStore.getState().initWorkspace();
-    // Theme & Flair: every change is applied live to CSS variables and Monaco.
-    let last = useStore.getState().flair;
-    return useStore.subscribe((s) => {
-      if (s.flair !== last) {
-        last = s.flair;
-        applyTheme(s.flair);
-      }
-    });
   }, []);
 
   // Warn before leaving with unsaved edits.
@@ -34,7 +24,7 @@ export function App() {
   }, []);
 
   return (
-    <MotionConfig transition={springFor(animSpeed)} reducedMotion={animSpeed === 0 ? 'always' : 'never'}>
+    <MotionConfig transition={TRANSITION} reducedMotion="user">
       <Workbench />
     </MotionConfig>
   );

@@ -32,6 +32,9 @@ function tryUrl(
 ): Promise<PtyConnection> {
   return new Promise((resolve, reject) => {
     let settled = false;
+    // True only once the bridge said "ready". A socket that failed to connect
+    // still fires "close" after "error"; that must not look like a shell exiting.
+    let connected = false;
     let ws: WebSocket;
     try {
       ws = new WebSocket(`${url}?cols=${size.cols}&rows=${size.rows}`);
@@ -56,6 +59,7 @@ function tryUrl(
       }
       if (msg.type === 'ready' && !settled) {
         settled = true;
+        connected = true;
         clearTimeout(timer);
         resolve({
           mode: msg.mode,
@@ -68,7 +72,7 @@ function tryUrl(
           },
         });
       } else if (msg.type === 'data') onData(msg.data);
-      else if (msg.type === 'exit') onClose(msg.code);
+      else if (msg.type === 'exit' && connected) onClose(msg.code);
     };
     ws.onerror = () => {
       if (!settled) {
@@ -82,7 +86,7 @@ function tryUrl(
         settled = true;
         clearTimeout(timer);
         reject(new Error('closed'));
-      } else onClose(null);
+      } else if (connected) onClose(null);
     };
   });
 }

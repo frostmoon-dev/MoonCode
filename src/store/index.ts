@@ -5,8 +5,9 @@ import { createEditorSlice, type EditorSlice } from './editorSlice';
 import { createLayoutSlice, type LayoutSlice } from './layoutSlice';
 import { cleanFlair, createFlairSlice, type FlairSlice } from './flairSlice';
 import { createNotifySlice, type NotifySlice } from './notifySlice';
+import { createGitSlice, type GitSlice } from './gitSlice';
 
-export type AppState = FsSlice & EditorSlice & LayoutSlice & FlairSlice & NotifySlice;
+export type AppState = FsSlice & EditorSlice & LayoutSlice & FlairSlice & NotifySlice & GitSlice;
 
 export const useStore = create<AppState>()(
   persist(
@@ -16,6 +17,7 @@ export const useStore = create<AppState>()(
       ...createLayoutSlice(...a),
       ...createFlairSlice(...a),
       ...createNotifySlice(...a),
+      ...createGitSlice(...a),
     }),
     {
       name: 'mooncode:ui',

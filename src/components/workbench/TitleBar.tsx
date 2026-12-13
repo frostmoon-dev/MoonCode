@@ -1,4 +1,4 @@
-import { Moon, PanelLeft, Search, Sun } from 'lucide-react';
+import { ChevronDown, Moon, PanelLeft, Search, Sun } from 'lucide-react';
 import { useStore } from '../../store';
 import { toggleThemeMode, useThemeMode } from '../../themes/mode';
 import { formatKeys } from '../../lib/platform';
@@ -24,9 +24,15 @@ export function TitleBar() {
         <PanelLeft className="h-5 w-5" strokeWidth={1.75} />
       </button>
       <span className="brand">MoonCode</span>
-      <span className="hidden truncate text-[length:var(--t-sm)] text-nav-muted sm:inline" title="Workspace">
-        {workspace?.name ?? 'No folder open'}
-      </span>
+      <button
+        type="button"
+        className="hidden h-8 max-w-[220px] items-center gap-1 truncate rounded-[var(--r-pill)] px-3 text-[length:var(--t-sm)] text-nav-muted hover:bg-[color-mix(in_srgb,var(--nav-ink)_12%,transparent)] hover:text-nav-ink sm:inline-flex"
+        title="Switch workspace or clone a repository"
+        onClick={() => useStore.getState().setGitDialog('workspaces')}
+      >
+        <span className="truncate">{workspace?.name ?? 'No folder open'}</span>
+        <ChevronDown className="h-3.5 w-3.5 shrink-0" />
+      </button>
       <div className="flex min-w-0 flex-1 justify-center px-2">
         <button type="button" className="nav-search" onClick={() => openPalette('files')} aria-label="Search files and commands">
           <Search className="h-4 w-4 shrink-0" strokeWidth={1.75} />

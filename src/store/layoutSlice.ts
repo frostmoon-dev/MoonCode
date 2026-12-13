@@ -42,7 +42,8 @@ export const createLayoutSlice: StateCreator<AppState, [], [], LayoutSlice> = (s
   activeView: 'explorer',
   sidebarVisible: true,
   sidebarWidth: 280,
-  panelVisible: true,
+  // On a phone the editor needs the room; the panel opens from the status bar or a command.
+  panelVisible: !window.matchMedia('(max-width: 600px)').matches,
   panelTab: 'terminal',
   panelHeight: 240,
   palette: { open: false, mode: 'files' },

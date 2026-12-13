@@ -1,10 +1,9 @@
-import { ChevronRight, ChevronsDownUp, FilePlus2, FolderOpen, FolderPlus, Pencil, RotateCcw, Trash2, Copy } from 'lucide-react';
+import { ChevronDown, ChevronRight, ChevronsDownUp, FilePlus2, FolderGit2, FolderPlus, GitBranchPlus, Pencil, RotateCcw, Trash2, Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useStore, type FileNode } from '../../store';
 import { FileIcon, FolderIcon } from '../../lib/fileIcon';
 import { basename, dirname } from '../../lib/path';
 import { IconButton } from '../ui/IconButton';
-import { supportsFsAccess } from '../../fs/fsAccessProvider';
 import { useChanges } from '../../hooks';
 
 interface TreeNode {
@@ -96,10 +95,16 @@ export function ExplorerView() {
   const changeMap = useMemo(() => new Map(changes.map((c) => [c.path, c.status])), [changes]);
   const dirty = useMemo(() => new Set(Object.values(entries).filter((n) => n.content !== n.saved).map((n) => n.path)), [entries]);
   const [menu, setMenu] = useState<MenuState | null>(null);
+  const longPress = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pressed = useRef(false);
 
   useEffect(() => {
     if (!menu) return;
-    const close = () => setMenu(null);
+    // Ignore the mouse events a touch screen sends right after the long press that opened the menu.
+    const openedAt = Date.now();
+    const close = () => {
+      if (Date.now() - openedAt > 400) setMenu(null);
+    };
     window.addEventListener('mousedown', close);
     window.addEventListener('blur', close);
     return () => {
@@ -184,7 +189,27 @@ export function ExplorerView() {
             aria-selected={isSelected}
             className={`${ROW} ${activePath === node.path ? 'text-ink' : ''}`}
             style={{ paddingLeft: depth * 12 + 8 }}
+            onPointerDown={(e) => {
+              // Touch screens have no right-click: a long press opens the same menu.
+              if (e.pointerType !== 'touch') return;
+              const { clientX: x, clientY: y } = e;
+              clearTimeout(longPress.current);
+              longPress.current = setTimeout(() => {
+                pressed.current = true;
+                st().setSelectedPath(node.path);
+                setMenu({ x, y, node });
+              }, 550);
+            }}
+            onPointerUp={() => clearTimeout(longPress.current)}
+            onPointerCancel={() => clearTimeout(longPress.current)}
+            onPointerMove={(e) => {
+              if (Math.abs(e.movementX) + Math.abs(e.movementY) > 6) clearTimeout(longPress.current);
+            }}
             onClick={() => {
+              if (pressed.current) {
+                pressed.current = false;
+                return;
+              }
               st().setSelectedPath(node.path);
               if (isDir) st().toggleExpanded(node.path);
               else void st().openFile(node.path);
@@ -240,19 +265,30 @@ export function ExplorerView() {
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       <div className="flex h-9 shrink-0 items-center gap-0.5 pr-2 pl-5">
-        <span className="flex-1 truncate text-[length:var(--t-sm)] font-semibold text-narration">{workspace?.name ?? 'No workspace'}</span>
+        <button
+          type="button"
+          className="-ml-2 flex h-8 min-w-0 flex-1 items-center gap-1 rounded-[var(--r-pill)] px-2 text-left text-[length:var(--t-sm)] font-semibold text-narration hover:bg-fill hover:text-ink"
+          title="Switch workspace or clone a repository"
+          onClick={() => st().setGitDialog('workspaces')}
+        >
+          {workspace?.kind === 'git' && <FolderGit2 className="h-4 w-4 shrink-0 text-accent" strokeWidth={1.75} />}
+          <span className="truncate">{workspace?.name ?? 'No workspace'}</span>
+          <ChevronDown className="h-3.5 w-3.5 shrink-0 text-muted" />
+        </button>
         <IconButton label="New file…" onClick={() => st().startCreate('file')}>
           <FilePlus2 className="h-4 w-4" />
         </IconButton>
         <IconButton label="New folder…" onClick={() => st().startCreate('dir')}>
           <FolderPlus className="h-4 w-4" />
         </IconButton>
-        <IconButton label={supportsFsAccess() ? 'Open a folder on this computer…' : 'Open a folder (needs Chrome or Edge)'} onClick={() => st().openLocalFolder()}>
-          <FolderOpen className="h-4 w-4" />
+        <IconButton label="Clone a repository…" onClick={() => st().setGitDialog('clone')}>
+          <GitBranchPlus className="h-4 w-4" />
         </IconButton>
-        <IconButton label="Restore the sample workspace" onClick={() => st().resetSampleWorkspace()}>
-          <RotateCcw className="h-3.5 w-3.5" />
-        </IconButton>
+        {workspace?.kind === 'memory' && (
+          <IconButton label="Restore the sample workspace" onClick={() => st().resetSampleWorkspace()}>
+            <RotateCcw className="h-3.5 w-3.5" />
+          </IconButton>
+        )}
         <IconButton label="Collapse folders" onClick={() => useStore.setState({ expanded: {} })}>
           <ChevronsDownUp className="h-4 w-4" />
         </IconButton>

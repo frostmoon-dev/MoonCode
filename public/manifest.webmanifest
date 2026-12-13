@@ -1,0 +1,15 @@
+{
+  "name": "MoonCode",
+  "short_name": "MoonCode",
+  "description": "A quiet place to write code in your browser. Clone, edit, commit and push from any device.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f4f1f6",
+  "theme_color": "#2a2238",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

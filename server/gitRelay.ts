@@ -8,7 +8,8 @@
  *
  * Deliberately narrow:
  *  - only well-known git hosts (extend with MOONCODE_GIT_HOSTS=host1,host2)
- *  - only the read-only clone/fetch endpoints (git-upload-pack); no pushes yet
+ *  - only git's smart-HTTP endpoints: clone/fetch (git-upload-pack) and push
+ *    (git-receive-pack); nothing else on the host can be reached
  *  - Authorization headers are forwarded for that request only, never logged or stored
  *
  * Who may call it (which origins) is decided by each caller.
@@ -30,10 +31,12 @@ export function allowedHosts(): Set<string> {
   ]);
 }
 
-/** Only the read side of git's smart HTTP protocol. */
-function isUploadPackPath(pathname: string, search: URLSearchParams, method: string): boolean {
-  if (method === 'GET') return pathname.endsWith('/info/refs') && search.get('service') === 'git-upload-pack';
-  if (method === 'POST') return pathname.endsWith('/git-upload-pack');
+const SERVICES = ['git-upload-pack', 'git-receive-pack'];
+
+/** Only git's smart HTTP endpoints: the ref list, fetch and push. */
+function isGitServicePath(pathname: string, search: URLSearchParams, method: string): boolean {
+  if (method === 'GET') return pathname.endsWith('/info/refs') && SERVICES.includes(search.get('service') ?? '');
+  if (method === 'POST') return SERVICES.some((s) => pathname.endsWith('/' + s));
   return false;
 }
 
@@ -61,7 +64,7 @@ export async function relayGit(req: RelayRequest, log: (line: string) => void = 
   const pathname = '/' + rest.join('/');
   if (pathname.includes('/../') || pathname.endsWith('/..')) return text(400, 'Bad path.');
   const search = new URLSearchParams(req.search);
-  if (!isUploadPackPath(pathname, search, req.method)) return text(403, 'Only clone and fetch (git-upload-pack) requests are relayed.');
+  if (!isGitServicePath(pathname, search, req.method)) return text(403, 'Only git clone, fetch and push requests are relayed.');
   if (req.body && req.body.byteLength > MAX_REQUEST_BYTES) return text(413, 'Request too large.');
 
   const headers: Record<string, string> = { 'user-agent': 'git/isomorphic-git (MoonCode)' };

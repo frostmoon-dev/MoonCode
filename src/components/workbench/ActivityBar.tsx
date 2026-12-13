@@ -1,5 +1,4 @@
-import { motion } from 'motion/react';
-import { Blocks, Files, GitBranch, Paintbrush, Search, Settings } from 'lucide-react';
+import { Blocks, Files, GitBranch, Search, Settings2 } from 'lucide-react';
 import { useStore, type SidebarView } from '../../store';
 import { useChanges } from '../../hooks';
 import { formatKeys } from '../../lib/platform';
@@ -7,56 +6,41 @@ import { formatKeys } from '../../lib/platform';
 const ITEMS: { view: SidebarView; label: string; Icon: typeof Files; keys?: string }[] = [
   { view: 'explorer', label: 'Explorer', Icon: Files, keys: 'mod+shift+e' },
   { view: 'search', label: 'Search', Icon: Search, keys: 'mod+shift+f' },
-  { view: 'scm', label: 'Source Control', Icon: GitBranch, keys: 'mod+shift+g' },
+  { view: 'scm', label: 'Source control', Icon: GitBranch, keys: 'mod+shift+g' },
   { view: 'extensions', label: 'Extensions', Icon: Blocks, keys: 'mod+shift+x' },
-  { view: 'flair', label: 'Theme & Flair', Icon: Paintbrush },
 ];
 
-export function ActivityBar() {
-  const activeView = useStore((s) => s.activeView);
-  const sidebarVisible = useStore((s) => s.sidebarVisible);
+function RailButton({ view, label, Icon, keys, badge }: (typeof ITEMS)[number] & { badge?: number }) {
+  const active = useStore((s) => s.sidebarVisible && s.activeView === view);
   const showView = useStore((s) => s.showView);
-  const openPalette = useStore((s) => s.openPalette);
-  const changes = useChanges().length;
-
   return (
-    <nav aria-label="Activity Bar" className="glass relative z-10 flex w-12 shrink-0 flex-col items-center border-r border-line bg-surface py-1.5">
-      {ITEMS.map(({ view, label, Icon, keys }) => {
-        const active = sidebarVisible && activeView === view;
-        return (
-          <button
-            key={view}
-            type="button"
-            title={keys ? `${label} (${formatKeys(keys)})` : label}
-            aria-label={label}
-            aria-pressed={active}
-            onClick={() => showView(view)}
-            className={`relative flex h-11 w-12 items-center justify-center transition-colors ${active ? 'text-fg' : 'text-muted hover:text-fg'}`}
-          >
-            {active && (
-              <motion.span layoutId="activity-indicator" className="absolute top-2 bottom-2 left-0 w-[2px] rounded-r bg-accent" />
-            )}
-            <motion.span whileHover={{ scale: 1.08 }} whileTap={{ scale: 0.92 }}>
-              <Icon className="h-[22px] w-[22px]" strokeWidth={1.6} />
-            </motion.span>
-            {view === 'scm' && changes > 0 && (
-              <span className="absolute right-1.5 bottom-1.5 min-w-4 rounded-full bg-accent px-1 text-center text-[9px] leading-4 font-semibold text-accent-fg">
-                {changes}
-              </span>
-            )}
-          </button>
-        );
-      })}
+    <button
+      type="button"
+      className="rail-btn"
+      title={keys ? `${label} (${formatKeys(keys)})` : label}
+      aria-label={badge ? `${label}, ${badge} changes` : label}
+      aria-pressed={active}
+      onClick={() => showView(view)}
+    >
+      <Icon className="h-5 w-5" strokeWidth={1.75} />
+      {!!badge && (
+        <span className="num absolute -top-0.5 -right-0.5 min-w-[18px] rounded-full bg-accent px-1 text-center text-[10px] leading-[18px] font-semibold text-on-accent">
+          {badge}
+        </span>
+      )}
+    </button>
+  );
+}
+
+export function ActivityBar() {
+  const changes = useChanges().length;
+  return (
+    <nav aria-label="Views" className="flex shrink-0 flex-col items-center gap-2 py-1 max-[600px]:hidden">
+      {ITEMS.map((item) => (
+        <RailButton key={item.view} {...item} badge={item.view === 'scm' ? changes : undefined} />
+      ))}
       <div className="flex-1" />
-      <button
-        type="button"
-        title={`Command Palette (${formatKeys('mod+shift+p')})`}
-        aria-label="Command Palette"
-        onClick={() => openPalette('commands')}
-        className="flex h-11 w-12 items-center justify-center text-muted transition-colors hover:text-fg"
-      >
-        <Settings className="h-[22px] w-[22px]" strokeWidth={1.6} />
-      </button>
+      <RailButton view="appearance" label="Appearance" Icon={Settings2} keys="mod+," />
     </nav>
   );
 }

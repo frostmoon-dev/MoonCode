@@ -1,4 +1,3 @@
-import { AnimatePresence, motion } from 'motion/react';
 import { ChevronRight, ChevronsDownUp, FilePlus2, FolderOpen, FolderPlus, Pencil, RotateCcw, Trash2, Copy } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { useStore, type FileNode } from '../../store';
@@ -27,7 +26,7 @@ function buildTree(entries: Record<string, FileNode>): TreeNode[] {
   return make('');
 }
 
-const ROW = 'group flex h-[22px] cursor-pointer items-center gap-1 pr-2 text-[13px] select-none';
+const ROW = 'row group';
 
 function InlineInput({ depth, kind, initial, onSubmit, onCancel }: {
   depth: number;
@@ -71,7 +70,7 @@ function InlineInput({ depth, kind, initial, onSubmit, onCancel }: {
         onKeyDown={onKey}
         onBlur={() => finish(true)}
         data-inline
-        className="ml-1 h-[20px] min-w-0 flex-1 rounded-sm border border-accent bg-canvas px-1 text-[13px] text-fg outline-none"
+        className="ml-1 h-[22px] min-w-0 flex-1 rounded-[var(--r-pill)] border border-accent bg-surface px-2 text-[length:var(--t-ui)] text-ink outline-none"
       />
     </div>
   );
@@ -183,7 +182,7 @@ export function ExplorerView() {
             role="treeitem"
             aria-expanded={isDir ? open : undefined}
             aria-selected={isSelected}
-            className={`${ROW} ${isSelected ? 'bg-selection text-fg' : activePath === node.path ? 'text-fg' : 'text-fg/85 hover:bg-hover'}`}
+            className={`${ROW} ${activePath === node.path ? 'text-ink' : ''}`}
             style={{ paddingLeft: depth * 12 + 8 }}
             onClick={() => {
               st().setSelectedPath(node.path);
@@ -198,32 +197,23 @@ export function ExplorerView() {
           >
             <span className="flex w-4 justify-center">
               {isDir && (
-                <motion.span animate={{ rotate: open ? 90 : 0 }} className="flex">
-                  <ChevronRight className="h-3.5 w-3.5 text-muted" />
-                </motion.span>
+                <ChevronRight className={`h-3.5 w-3.5 text-muted ${open ? 'rotate-90' : ''}`} />
               )}
             </span>
             {isDir ? <FolderIcon open={open} /> : <FileIcon path={node.path} />}
-            <span className={`ml-1 truncate ${status === 'A' ? 'text-success' : status === 'M' ? 'text-warning' : ''}`}>{name}</span>
+            <span className={`ml-1 truncate ${status === 'A' ? 'text-ok' : status === 'M' ? 'spark' : ''}`}>{name}</span>
             <span className="flex-1" />
-            {dirty.has(node.path) && <span className="h-2 w-2 rounded-full bg-fg/70" title="Unsaved changes" />}
-            {status && <span className={`w-3 text-center font-mono text-[10px] ${status === 'A' ? 'text-success' : 'text-warning'}`}>{status === 'A' ? 'U' : 'M'}</span>}
+            {dirty.has(node.path) && <span className="h-2 w-2 shrink-0 rounded-full bg-ink/70" title="Unsaved changes" />}
+            {status && <span className={`num w-3 shrink-0 text-center text-[11px] ${status === 'A' ? 'text-ok' : 'spark'}`}>{status === 'A' ? 'U' : 'M'}</span>}
           </div>
           {isDir && (
-            <AnimatePresence initial={false}>
-              {open && (
-                <motion.div
-                  initial={{ height: 0, opacity: 0 }}
-                  animate={{ height: 'auto', opacity: 1 }}
-                  exit={{ height: 0, opacity: 0 }}
-                  className="relative overflow-hidden"
-                >
-                  <span className="absolute top-0 bottom-0 w-px bg-line" style={{ left: depth * 12 + 15 }} />
-                  {renderCreate(node.path, depth + 1)}
-                  {renderNodes(children, depth + 1)}
-                </motion.div>
-              )}
-            </AnimatePresence>
+            open && (
+              <div role="group" className="relative">
+                <span aria-hidden className="absolute top-0 bottom-0 w-px bg-line-quiet" style={{ left: depth * 12 + 23 }} />
+                {renderCreate(node.path, depth + 1)}
+                {renderNodes(children, depth + 1)}
+              </div>
+            )
           )}
         </div>
       );
@@ -233,14 +223,14 @@ export function ExplorerView() {
     ? [
         ...(menu.node === null || menu.node.kind === 'dir'
           ? [
-              { label: 'New File…', Icon: FilePlus2, run: () => st().startCreate('file', menu.node?.path ?? '') },
-              { label: 'New Folder…', Icon: FolderPlus, run: () => st().startCreate('dir', menu.node?.path ?? '') },
+              { label: 'New file…', Icon: FilePlus2, run: () => st().startCreate('file', menu.node?.path ?? '') },
+              { label: 'New folder…', Icon: FolderPlus, run: () => st().startCreate('dir', menu.node?.path ?? '') },
             ]
           : []),
         ...(menu.node
           ? [
               { label: 'Rename', Icon: Pencil, hint: 'F2', run: () => st().setRenamingPath(menu.node!.path) },
-              { label: 'Copy Relative Path', Icon: Copy, run: () => void navigator.clipboard?.writeText(menu.node!.path) },
+              { label: 'Copy relative path', Icon: Copy, run: () => void navigator.clipboard?.writeText(menu.node!.path) },
               { label: 'Delete', Icon: Trash2, hint: 'Del', danger: true, run: () => void askDelete(menu.node!) },
             ]
           : []),
@@ -249,21 +239,21 @@ export function ExplorerView() {
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div className="flex h-7 shrink-0 items-center gap-0.5 pr-2 pl-4">
-        <span className="flex-1 truncate text-[11px] font-bold tracking-wide text-fg/80 uppercase">{workspace?.name ?? 'No workspace'}</span>
-        <IconButton label="New File…" onClick={() => st().startCreate('file')}>
+      <div className="flex h-9 shrink-0 items-center gap-0.5 pr-2 pl-5">
+        <span className="flex-1 truncate text-[length:var(--t-sm)] font-semibold text-narration">{workspace?.name ?? 'No workspace'}</span>
+        <IconButton label="New file…" onClick={() => st().startCreate('file')}>
           <FilePlus2 className="h-4 w-4" />
         </IconButton>
-        <IconButton label="New Folder…" onClick={() => st().startCreate('dir')}>
+        <IconButton label="New folder…" onClick={() => st().startCreate('dir')}>
           <FolderPlus className="h-4 w-4" />
         </IconButton>
-        <IconButton label={supportsFsAccess() ? 'Open Local Folder…' : 'Open Local Folder (Chrome/Edge only)'} onClick={() => st().openLocalFolder()}>
+        <IconButton label={supportsFsAccess() ? 'Open a folder on this computer…' : 'Open a folder (needs Chrome or Edge)'} onClick={() => st().openLocalFolder()}>
           <FolderOpen className="h-4 w-4" />
         </IconButton>
-        <IconButton label="Restore Sample Workspace" onClick={() => st().resetSampleWorkspace()}>
+        <IconButton label="Restore the sample workspace" onClick={() => st().resetSampleWorkspace()}>
           <RotateCcw className="h-3.5 w-3.5" />
         </IconButton>
-        <IconButton label="Collapse Folders" onClick={() => useStore.setState({ expanded: {} })}>
+        <IconButton label="Collapse folders" onClick={() => useStore.setState({ expanded: {} })}>
           <ChevronsDownUp className="h-4 w-4" />
         </IconButton>
       </div>
@@ -282,42 +272,36 @@ export function ExplorerView() {
       >
         {renderCreate('', 0)}
         {renderNodes(tree, 0)}
-        {tree.length === 0 && !create && <p className="px-4 py-3 text-xs text-muted">This folder is empty.</p>}
+        {tree.length === 0 && !create && <p className="hint px-5 py-3">This folder is empty.</p>}
       </div>
 
-      <AnimatePresence>
-        {menu && (
-          <motion.ul
+      {menu && (
+          <ul
             role="menu"
-            className="glass fixed z-50 min-w-[200px] rounded-lg border border-line bg-elevated p-1 shadow-2xl"
-            style={{ left: Math.min(menu.x, window.innerWidth - 220), top: Math.min(menu.y, window.innerHeight - 200) }}
-            initial={{ opacity: 0, scale: 0.96, y: -4 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96 }}
-            transition={{ duration: 0.1 }}
+            className="fixed z-50 min-w-[220px] rounded-[var(--r-sm)] border border-line-strong bg-raised p-1.5 raise-lg"
+            style={{ left: Math.min(menu.x, window.innerWidth - 230), top: Math.min(menu.y, window.innerHeight - 220) }}
             onMouseDown={(e) => e.stopPropagation()}
           >
             {menuItems.map((item) => (
               <li key={item.label}>
                 <button
                   role="menuitem"
-                  className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[12.5px] hover:bg-accent hover:text-accent-fg ${
-                    'danger' in item && item.danger ? 'text-danger' : 'text-fg'
+                  className={`flex min-h-9 w-full items-center gap-2.5 rounded-[var(--r-pill)] px-3 text-left text-[length:var(--t-ui)] hover:bg-fill ${
+                    'danger' in item && item.danger ? 'text-danger' : 'text-ink'
                   }`}
                   onClick={() => {
                     setMenu(null);
                     item.run();
                   }}
                 >
-                  <item.Icon className="h-3.5 w-3.5" />
+                  <item.Icon className="h-4 w-4" strokeWidth={1.75} />
                   <span className="flex-1">{item.label}</span>
-                  {'hint' in item && <span className="text-[10px] opacity-60">{item.hint}</span>}
+                  {'hint' in item && <span className="num text-[length:var(--t-xs)] text-muted">{item.hint}</span>}
                 </button>
               </li>
             ))}
-          </motion.ul>
-        )}
-      </AnimatePresence>
+          </ul>
+      )}
     </div>
   );
 }

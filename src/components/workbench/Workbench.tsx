@@ -1,7 +1,7 @@
 import { ActivityBar } from './ActivityBar';
 import { Sidebar } from './Sidebar';
 import { StatusBar } from './StatusBar';
-import { AmbientGlow } from './AmbientGlow';
+import { TitleBar } from './TitleBar';
 import { Toasts } from './Toasts';
 import { EditorArea } from '../editor/EditorArea';
 import { BottomPanel } from '../panel/BottomPanel';
@@ -10,15 +10,15 @@ import { ConfirmDialog } from '../ui/ConfirmDialog';
 
 export function Workbench() {
   return (
-    <div className="relative flex h-full flex-col overflow-hidden bg-canvas text-fg">
-      <AmbientGlow />
-      <div className="relative flex min-h-0 flex-1">
+    <div className="flex h-full flex-col overflow-hidden text-ink">
+      <TitleBar />
+      <div className="relative flex min-h-0 flex-1 gap-2 p-2 max-[600px]:gap-1.5 max-[600px]:p-1.5">
         <ActivityBar />
         <Sidebar />
-        <main className="relative flex min-w-0 flex-1 flex-col">
-          <div className="glass relative min-h-0 flex-1 bg-surface-2/40">
+        <main className="flex min-w-0 flex-1 flex-col gap-2">
+          <section aria-label="Editor" className="pane relative min-h-0 flex-1">
             <EditorArea />
-          </div>
+          </section>
           <BottomPanel />
         </main>
       </div>

@@ -18,12 +18,12 @@ import '@fontsource/courier-prime/700.css';
 import '@fontsource-variable/jetbrains-mono';
 import { monaco } from './monaco/setup';
 import './index.css';
-import { useStore } from './store';
-import { applyTheme } from './themes/applyTheme';
+import { startEditorTheme } from './themes/editorTheme';
+import './themes/mode';
 import { App } from './App';
 
-// Define and apply the persisted theme before any editor mounts.
-applyTheme(useStore.getState().flair);
+// Build the editor theme from the design tokens before any editor mounts.
+startEditorTheme();
 // Monaco measures glyphs on first render; re-measure once web fonts arrive.
 void document.fonts.ready.then(() => monaco.editor.remeasureFonts());
 

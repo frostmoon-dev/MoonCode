@@ -15,8 +15,8 @@ export function EditorArea() {
         <Fragment key={g.id}>
           {i > 0 && (
             <Separator
-              className={`relative bg-line transition-colors hover:bg-accent data-[separator=active]:bg-accent ${
-                orientation === 'horizontal' ? 'w-px' : 'h-px'
+              className={`relative bg-line-quiet hover:bg-line-strong data-[separator=active]:bg-accent ${
+                orientation === 'horizontal' ? 'w-[3px]' : 'h-[3px]'
               }`}
             />
           )}

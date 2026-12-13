@@ -1,19 +1,20 @@
-import { AnimatePresence, motion } from 'motion/react';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Blocks, Files, GitBranch, Search, Settings2, X } from 'lucide-react';
 import { useStore, type SidebarView } from '../../store';
 import { ExplorerView } from '../views/ExplorerView';
 import { SearchView } from '../views/SearchView';
 import { SourceControlView } from '../views/SourceControlView';
 import { ExtensionsView } from '../views/ExtensionsView';
-import { FlairView } from '../views/FlairView';
+import { AppearanceView } from '../views/AppearanceView';
+import { IconButton } from '../ui/IconButton';
 
-const TITLES: Record<SidebarView, string> = {
-  explorer: 'Explorer',
-  search: 'Search',
-  scm: 'Source Control',
-  extensions: 'Extensions',
-  flair: 'Theme & Flair',
-};
+const VIEWS: { view: SidebarView; title: string; Icon: typeof Files }[] = [
+  { view: 'explorer', title: 'Explorer', Icon: Files },
+  { view: 'search', title: 'Search', Icon: Search },
+  { view: 'scm', title: 'Source control', Icon: GitBranch },
+  { view: 'extensions', title: 'Extensions', Icon: Blocks },
+  { view: 'appearance', title: 'Appearance', Icon: Settings2 },
+];
 
 function View({ view }: { view: SidebarView }) {
   switch (view) {
@@ -25,18 +26,35 @@ function View({ view }: { view: SidebarView }) {
       return <SourceControlView />;
     case 'extensions':
       return <ExtensionsView />;
-    case 'flair':
-      return <FlairView />;
+    case 'appearance':
+      return <AppearanceView />;
   }
 }
+
+const STEP = 16;
 
 export function Sidebar() {
   const visible = useStore((s) => s.sidebarVisible);
   const view = useStore((s) => s.activeView);
   const width = useStore((s) => s.sidebarWidth);
   const setWidth = useStore((s) => s.setSidebarWidth);
+  const showView = useStore((s) => s.showView);
+  const toggleSidebar = useStore((s) => s.toggleSidebar);
   const [dragging, setDragging] = useState(false);
   const startRef = useRef({ x: 0, w: 0 });
+  const activePath = useStore((s) => s.activeTab()?.path);
+
+  // On phones the sidebar covers the editor, so close it once a file opens.
+  const lastPath = useRef(activePath);
+  useEffect(() => {
+    if (activePath && activePath !== lastPath.current && window.matchMedia('(max-width: 600px)').matches && useStore.getState().sidebarVisible) {
+      useStore.getState().toggleSidebar();
+    }
+    lastPath.current = activePath;
+  }, [activePath]);
+
+  if (!visible) return null;
+  const title = VIEWS.find((v) => v.view === view)?.title ?? '';
 
   const onPointerDown = (e: React.PointerEvent) => {
     e.preventDefault();
@@ -47,45 +65,54 @@ export function Sidebar() {
   const onPointerMove = (e: React.PointerEvent) => {
     if (dragging) setWidth(startRef.current.w + e.clientX - startRef.current.x);
   };
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowLeft') setWidth(width - STEP);
+    else if (e.key === 'ArrowRight') setWidth(width + STEP);
+    else if (e.key === 'Home') setWidth(180);
+    else if (e.key === 'End') setWidth(600);
+    else return;
+    e.preventDefault();
+  };
 
   return (
-    <AnimatePresence initial={false}>
-      {visible && (
-        <motion.aside
-          key="sidebar"
-          aria-label={TITLES[view]}
-          className="glass relative z-[5] shrink-0 overflow-hidden border-r border-line bg-surface"
-          initial={{ width: 0, opacity: 0 }}
-          animate={{ width, opacity: 1 }}
-          exit={{ width: 0, opacity: 0 }}
-          transition={dragging ? { duration: 0 } : undefined}
-        >
-          <div className="flex h-full flex-col" style={{ width }}>
-            <header className="flex h-9 shrink-0 items-center px-4 text-[11px] font-semibold tracking-[0.08em] text-muted uppercase">{TITLES[view]}</header>
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={view}
-                className="flex min-h-0 flex-1 flex-col"
-                initial={{ opacity: 0, x: -8 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: 8 }}
-                transition={{ duration: 0.12 }}
-              >
-                <View view={view} />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div
-            role="separator"
-            aria-orientation="vertical"
-            aria-label="Resize sidebar"
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={() => setDragging(false)}
-            className={`absolute top-0 right-0 z-10 h-full w-1 cursor-col-resize transition-colors hover:bg-accent/60 ${dragging ? 'bg-accent' : ''}`}
-          />
-        </motion.aside>
-      )}
-    </AnimatePresence>
+    <>
+      <aside
+        aria-label={title}
+        className="pane flex shrink-0 flex-col max-[600px]:absolute max-[600px]:inset-1.5 max-[600px]:z-20 max-[600px]:w-auto! max-[600px]:raise-lg"
+        style={{ width }}
+      >
+        <header className="flex h-11 shrink-0 items-center gap-2 pr-2 pl-5">
+          <h2 className="section-label min-w-0 flex-1 font-[family-name:var(--font)]! text-[length:var(--t-xs)]!">{title}</h2>
+          <IconButton label="Close sidebar" onClick={toggleSidebar} className="min-[601px]:hidden">
+            <X className="h-4 w-4" />
+          </IconButton>
+        </header>
+        <div role="tablist" aria-label="Views" className="flex shrink-0 gap-1 px-3 pb-2 min-[601px]:hidden">
+          {VIEWS.map(({ view: v, title: t, Icon }) => (
+            <button key={v} type="button" role="tab" aria-selected={v === view} aria-label={t} title={t} className="rail-btn" aria-pressed={v === view} onClick={() => showView(v)}>
+              <Icon className="h-5 w-5" strokeWidth={1.75} />
+            </button>
+          ))}
+        </div>
+        <div className="flex min-h-0 flex-1 flex-col">
+          <View view={view} />
+        </div>
+      </aside>
+      <div
+        role="separator"
+        tabIndex={0}
+        aria-orientation="vertical"
+        aria-label="Resize sidebar"
+        aria-valuemin={180}
+        aria-valuemax={600}
+        aria-valuenow={width}
+        data-dragging={dragging || undefined}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={() => setDragging(false)}
+        onKeyDown={onKeyDown}
+        className="gutter max-[600px]:hidden"
+      />
+    </>
   );
 }

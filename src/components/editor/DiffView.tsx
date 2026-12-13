@@ -3,7 +3,7 @@ import { Columns2, Rows2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { uid } from '../../lib/id';
 import { useStore } from '../../store';
-import { useTheme } from '../../hooks';
+import { MONACO_THEME } from '../../themes/editorTheme';
 import { uriFor } from '../../monaco/models';
 import { languageForPath } from '../../monaco/languages';
 import { useEditorOptions } from './CodeEditor';
@@ -11,7 +11,6 @@ import { IconButton } from '../ui/IconButton';
 
 /** Side-by-side (or inline) diff: last commit baseline ↔ the live editor buffer. */
 export function DiffView({ path }: { path: string }) {
-  const theme = useTheme();
   const options = useEditorOptions();
   const baseline = useStore((s) => s.baseline[path] ?? '');
   const [sideBySide, setSideBySide] = useState(true);
@@ -34,9 +33,9 @@ export function DiffView({ path }: { path: string }) {
 
   return (
     <div className="absolute inset-0 flex flex-col">
-      <div className="flex h-7 shrink-0 items-center justify-between border-b border-line bg-surface-2/60 px-3 text-[11.5px] text-muted">
+      <div className="flex h-8 shrink-0 items-center justify-between border-b border-line-quiet px-4 text-[length:var(--t-sm)] text-muted">
         <span>
-          <span className="text-danger">− Last commit</span> <span className="mx-1">↔</span> <span className="text-success">+ Working tree (editable)</span>
+          <span className="text-danger">− Last commit</span> <span className="mx-1">↔</span> <span className="text-ok">+ Your changes (editable)</span>
         </span>
         <IconButton label={sideBySide ? 'Inline view' : 'Side-by-side view'} onClick={() => setSideBySide(!sideBySide)}>
           {sideBySide ? <Rows2 className="h-3.5 w-3.5" /> : <Columns2 className="h-3.5 w-3.5" />}
@@ -51,7 +50,7 @@ export function DiffView({ path }: { path: string }) {
           keepCurrentOriginalModel
           modifiedModelPath={modifiedPath}
           keepCurrentModifiedModel
-          theme={theme.monacoThemeName}
+          theme={MONACO_THEME}
           onMount={onMount}
           options={{ ...options, renderSideBySide: sideBySide, originalEditable: false, readOnly: false, minimap: { enabled: false }, stickyScroll: { enabled: false } }}
         />

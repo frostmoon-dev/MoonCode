@@ -1,13 +1,14 @@
-import { AlertTriangle, Bell, GitBranch, Paintbrush, Radio, TerminalSquare, XCircle } from 'lucide-react';
+import { AlertTriangle, Bell, GitBranch, Moon, Radio, Sun, TerminalSquare, XCircle } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { useStore, type SidebarView } from '../../store';
-import { useChanges, useTheme } from '../../hooks';
+import { useChanges } from '../../hooks';
+import { useThemeMode } from '../../themes/mode';
 import { languageForPath, languageLabel } from '../../monaco/languages';
 
-function Item({ children, onClick, title }: { children: ReactNode; onClick?: () => void; title?: string }) {
-  const cls = 'flex h-full items-center gap-1 px-2 whitespace-nowrap transition-colors';
+function Item({ children, onClick, title, className = '' }: { children: ReactNode; onClick?: () => void; title?: string; className?: string }) {
+  const cls = `flex h-full items-center gap-1.5 rounded-[var(--r-pill)] px-2.5 whitespace-nowrap ${className}`;
   return onClick ? (
-    <button type="button" title={title} onClick={onClick} className={`${cls} hover:bg-white/10`}>
+    <button type="button" title={title} onClick={onClick} className={`${cls} hover:bg-[color-mix(in_srgb,var(--nav-ink)_10%,transparent)] focus-visible:outline-[var(--nav-ink)]`}>
       {children}
     </button>
   ) : (
@@ -27,18 +28,19 @@ export function StatusBar() {
   const showView = (view: SidebarView) => useStore.setState({ activeView: view, sidebarVisible: true });
   const openPalette = useStore((s) => s.openPalette);
   const changes = useChanges().length;
-  const theme = useTheme();
+  const pref = useThemeMode((s) => s.pref);
+  const mode = useThemeMode((s) => s.mode);
   const errors = problems.filter((p) => p.severity === 'error').length;
   const warnings = problems.filter((p) => p.severity === 'warning').length;
   const lang = tab ? languageLabel(languageForPath(tab.path)) : null;
 
   return (
-    <footer className="glass relative z-10 flex h-6 shrink-0 items-center justify-between bg-status text-[11.5px] text-status-fg">
-      <div className="flex h-full items-center">
+    <footer className="flex h-7 shrink-0 items-center justify-between overflow-hidden bg-status px-1.5 text-[length:var(--t-xs)] text-status-ink">
+      <div className="flex h-full min-w-0 items-center gap-0.5 py-0.5">
         <Item title="Workspace" onClick={() => showView('explorer')}>
-          <span className="font-medium">{workspace?.name ?? 'No folder'}</span>
+          <span className="font-semibold">{workspace?.name ?? 'No folder'}</span>
         </Item>
-        <Item title="Source Control" onClick={() => showView('scm')}>
+        <Item title="Source control" onClick={() => showView('scm')}>
           <GitBranch className="h-3.5 w-3.5" />
           main{changes > 0 ? '*' : ''}
           {changes > 0 && <span className="opacity-80">· {changes}</span>}
@@ -47,26 +49,27 @@ export function StatusBar() {
           <XCircle className="h-3.5 w-3.5" /> {errors}
           <AlertTriangle className="ml-1 h-3.5 w-3.5" /> {warnings}
         </Item>
-        <Item title={terminalMode === 'pty' ? 'Terminal connected to local shell' : 'Terminal running simulated shell'} onClick={() => showPanel('terminal')}>
+        <Item title={terminalMode === 'pty' ? 'Terminal connected to local shell' : 'Terminal running simulated shell'} onClick={() => showPanel('terminal')} className="max-[600px]:hidden">
           {terminalMode === 'pty' ? <Radio className="h-3.5 w-3.5" /> : <TerminalSquare className="h-3.5 w-3.5" />}
           {terminalMode === 'pty' ? 'Local shell' : terminalMode === 'connecting' ? 'Connecting…' : 'Simulated shell'}
         </Item>
       </div>
-      <div className="flex h-full items-center">
+      <div className="ml-2 flex h-full items-center gap-0.5 py-0.5 max-[600px]:hidden">
         {tab && (
           <>
-            <Item title="Go to Line" onClick={() => openPalette('commands')}>
+            <Item title="Go to line" onClick={() => openPalette('commands')}>
               Ln {cursor.line}, Col {cursor.col}
               {cursor.selected > 0 && ` (${cursor.selected} selected)`}
             </Item>
-            <Item title="Indentation">Spaces: 2</Item>
-            <Item title="Encoding">UTF-8</Item>
-            <Item title="End of Line">LF</Item>
-            <Item title="Language Mode">{lang}</Item>
+            <Item title="Indentation" className="max-[1100px]:hidden">Spaces: 2</Item>
+            <Item title="Encoding" className="max-[1100px]:hidden">UTF-8</Item>
+            <Item title="Line endings" className="max-[1100px]:hidden">LF</Item>
+            <Item title="Language">{lang}</Item>
           </>
         )}
-        <Item title="Theme & Flair" onClick={() => showView('flair')}>
-          <Paintbrush className="h-3.5 w-3.5" /> {theme.name}
+        <Item title={pref === 'system' ? `Colour mode: following the device (${mode})` : `Colour mode: ${mode}`} onClick={() => showView('appearance')}>
+          {mode === 'dark' ? <Moon className="h-3.5 w-3.5" /> : <Sun className="h-3.5 w-3.5" />}
+          {pref === 'system' ? 'Auto' : mode === 'dark' ? 'Dark' : 'Light'}
         </Item>
         <Item title="Notifications" onClick={() => showPanel('output')}>
           <Bell className="h-3.5 w-3.5" />

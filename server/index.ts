@@ -2,7 +2,8 @@
  * MoonCode terminal bridge.
  *
  * Serves a WebSocket at ws://127.0.0.1:4317/pty that runs a real shell on
- * this machine for the browser IDE's terminal. Uses node-pty when it is
+ * this machine for the browser IDE's terminal, and a read-only git relay at
+ * /git-proxy so the browser can clone repositories. Uses node-pty when it is
  * installed (full TTY: colors, vim, htop…) and falls back to plain pipes.
  *
  * Security: it binds to loopback only and accepts connections only from
@@ -18,6 +19,7 @@ import { createRequire } from 'node:module';
 import os from 'node:os';
 import path from 'node:path';
 import { WebSocketServer, type WebSocket } from 'ws';
+import { gitProxy } from './gitProxy.js';
 
 type IPty = import('node-pty').IPty;
 type NodePty = typeof import('node-pty');
@@ -134,8 +136,10 @@ function handleConnection(ws: WebSocket, req: IncomingMessage) {
 
 const app = express();
 app.get('/health', (_req, res) => {
-  res.json({ ok: true, mode: nodePty ? 'pty' : 'pipe', shell: defaultShell(), cwd: CWD });
+  res.json({ ok: true, mode: nodePty ? 'pty' : 'pipe', shell: defaultShell(), cwd: CWD, git: true });
 });
+// Lets the browser clone repositories (see server/gitProxy.ts).
+app.use('/git-proxy', gitProxy(isAllowedOrigin));
 
 const server = createServer(app);
 const wss = new WebSocketServer({ noServer: true });
